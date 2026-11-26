@@ -1,0 +1,14 @@
+云莓快跑 / Cloudberry Run — 开发计划
+1. 核对并下载 CC0 素材；保留作者、来源、许可。
+2. Godot 4 原生 2D：可变跳跃、coyote time、输入缓冲、冲刺、踩敌、收集、检查点。
+3. 三关：阳光草甸、琥珀沙丘、暮色山谷；逐步增加间隙、尖刺、移动平台。
+4. 标题、选关、暂停、结算、音乐/音效音量、保存解锁进度；键盘/手柄全流程。
+5. 1280x720 自适应窗口，Compatibility 渲染；Mac universal / Windows x86_64 导出。
+6. 自动化验证加载、关卡、碰撞、收集、伤害、检查点与通关；本机运行和截图检查。
+掌机假设：Steam Deck（Windows 版本经 Proton）/ Windows 掌机。真实设备验证待硬件。
+
+执行结果：
+1–5 已实现，已导出 macOS universal 与 Windows x86_64。
+6 自动验证：47 项检查通过；输入机器人跑通三个关卡；导出包结构/签名检查通过。
+图形画面、扬声器、Windows/Steam Deck/实体手柄人工验收受当前设备与显示服务限制，待实机检查。
+详见 docs/VALIDATION.txt 与 README.md。

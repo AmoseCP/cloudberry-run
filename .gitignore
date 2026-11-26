@@ -1,0 +1,9 @@
+.godot/
+builds/
+*.log
+.DS_Store
+.env
+.env.*
+export_credentials.cfg
+tests/test_progress.cfg
+__pycache__/

@@ -1,0 +1,26 @@
+CLOUDBERRY RUN — Asset provenance
+
+Art and sound effects: Kenney, New Platformer Pack 1.0 (2025).
+License: Creative Commons Zero 1.0 (CC0).
+Author page: https://kenney.nl/assets/new-platformer-pack
+Author's mirror: https://opengameart.org/content/new-platformer-pack
+Downloaded: https://opengameart.org/sites/default/files/kenney_new-platformer-pack-1.0.zip
+Included license: KENNEY-LICENSE.txt
+Sprites used without modification; displayed scaled/animated in-engine.
+
+Music: Mopz, Platformer music (2019), lsc_ingame.mp3.
+License: Creative Commons Zero 1.0 (CC0).
+Source: https://opengameart.org/content/platformer-music
+Downloaded: https://opengameart.org/sites/default/files/lsc_ingame.mp3
+Local name: audio/music.mp3. Unmodified, looped in-engine.
+CC0 legal text: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+Engine: Godot 4.7.2.stable.official.ed1daf0bf, MIT.
+See GODOT-LICENSE.txt and GODOT-THIRD-PARTY.txt.
+Engine license information: https://godotengine.org/license/
+
+Original background geometry, icon, level design, and project code were
+created for this project. No Nintendo artwork, music, characters or logos.
+
+0.1.1 branding: original Cloudberry mascot vector in icon.svg.
+logo.png and six-size cloudberry.ico are generated from it with local Godot.

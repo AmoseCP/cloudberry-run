@@ -1,0 +1,32 @@
+Cloudberry Run — 验证记录
+本地引擎：4.7.2.stable.official.ed1daf0bf
+
+通过：
+- Godot 脚本解析、资源导入。
+- tests/smoke.gd：47 项检查，0 失败。
+- tests/traverse.gd：实际移动/跳跃输入跑通三个关卡（760 / 1062 / 1473 physics steps）。
+- Mac universal ZIP、Windows x86_64 EXE 与 ZIP 导出。
+- Mac Mach-O 验证包含 arm64 和 x86_64。
+- codesign --verify --deep --strict 检查通过（本地 ad-hoc 签名）。
+- Windows ZIP 完整性检查通过。
+- Mac 导出包从项目目录以外启动，使用内置 PCK 完成 headless 启动检查。
+
+限制：
+- 当前执行环境无法连接 macOS 窗口系统，图形启动失败，未进行画面/实际声音人工验收。
+- Windows、Steam Deck / Proton、实体手柄未进行真机验收。
+- Mac 包未公证；Steam Deck 当前使用 Windows 包经 Proton，未生成 Linux 原生包。
+- 沙箱禁止写入系统 Godot 编辑器设置和默认日志目录；相关错误不影响已有导出文件。
+- 自动输入测试的 fixed-fps 快速退出可能产生音频资源退出警告。
+
+复现：scripts/build.sh（需要本地 Godot 4.7.2 及对应导出模板）
+
+0.1.1 更新验证（Godot 4.7.2）
+- 基础检查 47 项通过；三个关卡自动跑通。
+- tests/handheld.gd 16 项通过：使用 InputEventJoypadButton / Motion 输入，
+  验证标题 A 开始、摇杆死区和移动、Start 暂停、B 返回、断连/失焦暂停及设置菜单边界。
+- Windows 默认全屏，60 FPS 上限，掌机需切换至手柄/XInput 模式。
+- tests/verify_branding.py：直接解析最终 Windows EXE 的 PE 图标资源，
+  六种尺寸 16/32/48/64/128/256 均与自有 Logo 相同，无 Godot 图标帧。
+- tests/verify_export.gd：从最终 Windows EXE 内置 PCK 加载项目配置，
+  确认自有启动 PNG 可解码、原生 ICO 存在、版本为 0.1.1。
+- 实体 Windows 掌机及图形启动仍未实测；模拟输入与资源校验不代替真机验收。
