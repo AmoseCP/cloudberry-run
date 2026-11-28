@@ -16,6 +16,9 @@ func press(button: JoyButton) -> void:
 	event.pressed = false
 	Input.parse_input_event(event)
 	await frames()
+	# GUI actions are dispatched on idle frames, after physics input sampling.
+	await process_frame
+	await process_frame
 func _initialize() -> void:
 	call_deferred("run")
 func run() -> void:
