@@ -2,6 +2,8 @@
 
 使用本地 **Godot 4.7.2 stable** 制作的原创横版跳跃游戏。八个关卡，包括风车高地、森林秘径、冰霜山口、熔岩工坊和云端归途；金币与宝石、踩敌、尖刺、移动平台、检查点、通关解锁、背景音乐和音效。默认简体中文，在主菜单或暂停菜单的「设置」中可切换 English，选择会自动保存。
 
+**[直接在浏览器里玩](https://amosecp.github.io/cloudberry-run/)**
+
 ## 下载与启动
 
 | 平台 | 运行方法 |
@@ -85,3 +87,5 @@ godot --headless --path . --export-release Windows
 使用 Godot 4.7.2 的 Web 导出模板运行 `scripts/build-web.sh`，得到 `builds/CloudberryRun-Web.zip`。解压后将同一目录下的全部文件一起部署到 HTTPS 静态服务器，以 `index.html` 为入口。单线程导出需要 WebAssembly 和 WebGL 2。游戏进度与语言偏好保存在当前浏览器的站点数据中。
 
 本机试玩可在项目目录运行 `python3 -m http.server 8765 --bind 127.0.0.1 --directory builds/web`，然后访问 `http://127.0.0.1:8765/`。点击游戏后可使用键盘游玩并启用浏览器音频。
+
+GitHub Actions 在发布 Release 后自动部署最新版网页构建包到 GitHub Pages。手动重新部署可在 Actions 中选择 **Publish web game → Run workflow**。
