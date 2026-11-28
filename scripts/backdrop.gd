@@ -10,7 +10,9 @@ func _draw() -> void:
 	var sy := view.y / 720.0
 	draw_set_transform(Vector2.ZERO, 0, Vector2(sx, sy))
 	var theme_index: int = game.level_index if game.mode != "menu" else 0
-	var skies := [Color("d9efed"), Color("f8e7c4"), Color("d9dcef")]
+	var palettes := [0, 1, 2, 0, 3, 4, 5, 2]
+	theme_index = palettes[theme_index]
+	var skies := [Color("d9efed"), Color("f8e7c4"), Color("d9dcef"), Color("dce9cb"), Color("e4f4fb"), Color("edc5b2")]
 	draw_rect(Rect2(0, 0, 1280, 720), skies[theme_index])
 	draw_circle(Vector2(1040, 160), 67, Color("fff5cd"))
 	draw_circle(Vector2(1040, 160), 82, Color(1, 0.96, 0.8, 0.15))
@@ -27,6 +29,12 @@ func _draw() -> void:
 			colors = [Color("ecd3a2"), Color("dbb67f"), Color("c39c6e")]
 		elif theme_index == 2:
 			colors = [Color("c4c5df"), Color("a3abc9"), Color("8994b6")]
+		elif theme_index == 3:
+			colors = [Color("b8d4ae"), Color("8fb899"), Color("639281")]
+		elif theme_index == 4:
+			colors = [Color("d4e8f1"), Color("b9d5e4"), Color("98bdcf")]
+		elif theme_index == 5:
+			colors = [Color("d6a18e"), Color("b68178"), Color("895f62")]
 		for i in range(8):
 			var x := fposmod(i * 330.0 - offset * (0.16 + layer * 0.12), 2300) - 330
 			var y := 580.0 + layer * 65

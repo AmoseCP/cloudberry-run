@@ -1,16 +1,35 @@
-# 云莓快跑 / Cloudberry Run · 0.1.1
+# 云莓快跑 / Cloudberry Run · 0.2.2
 
-使用本地 **Godot 4.7.2 stable** 制作的原创横版跳跃游戏。三个关卡：草甸、沙丘、暮色山谷；金币与宝石、踩敌、尖刺、移动平台、检查点、通关解锁、背景音乐和音效。首版游戏界面为英文。
+使用本地 **Godot 4.7.2 stable** 制作的原创横版跳跃游戏。八个关卡，包括风车高地、森林秘径、冰霜山口、熔岩工坊和云端归途；金币与宝石、踩敌、尖刺、移动平台、检查点、通关解锁、背景音乐和音效。默认简体中文，在主菜单或暂停菜单的「设置」中可切换 English，选择会自动保存。
 
-## 直接游玩
+## 下载与启动
 
-从 GitHub 仓库页面的 **Releases** 下载对应平台 ZIP；下面的 `builds/` 路径指本地构建产物，安装包不存放在源码仓库中。
+| 平台 | 运行方法 |
+|---|---|
+| [Windows PC / Windows 掌机](https://github.com/AmoseCP/cloudberry-run/releases/download/v0.2.2/CloudberryRun-Windows.zip) | 解压并运行 `CloudberryRun.exe`。掌机切到手柄模式，用十字键选择、A 确认、B 返回。 |
+| [macOS](https://github.com/AmoseCP/cloudberry-run/releases/download/v0.2.2/CloudberryRun-macOS.zip) | 解压并打开应用。支持 Apple Silicon 和 Intel，采用本地签名，未经过 Apple 公证。 |
+| [浏览器版](https://github.com/AmoseCP/cloudberry-run/releases/download/v0.2.2/CloudberryRun-Web.zip) | 解压，在含 `index.html` 的目录运行 `python3 -m http.server 8765 --bind 127.0.0.1`，用浏览器打开 `http://127.0.0.1:8765/`。 |
 
-- Mac：解压 `builds/CloudberryRun-macOS.zip`，打开其中的应用。包含 Apple Silicon 和 Intel 架构。本地开发包未经过 Apple 公证。
-- Windows PC / Windows 掌机（x86_64）：解压 `builds/CloudberryRun-Windows.zip`，运行 `CloudberryRun.exe`，无需安装 Godot。默认全屏，最高 60 帧；16:9 和 16:10 屏幕保持画面比例。掌机控制模式设为手柄 / XInput，避免桌面鼠标模式。进入菜单后用十字键或摇杆选择、A 确认、B 返回。
 - Steam Deck：使用 Windows 包，在桌面模式将 EXE 添加为非 Steam 游戏，设置兼容工具 Proton，再从游戏模式启动。当前没有 Linux 原生包，Proton 和实际手柄设备尚未实测。
 
-## 操作
+旧版通关存档会直接解锁第 4 关。新增关卡各有两个检查点和三颗宝石，通关保存本关最佳宝石数。钥匙在树冠或云台上，拾取后靠近门就会自动打开。冰面可反向制动，限时桥开始闪烁后请加速通过。
+
+## 游戏指南
+
+从「开始游戏」进入阳光草甸。先在平地练习短跳，再按住跳跃键，从低平台跳上高平台。蓝旗记录本次游玩的复活点，抵达终点绿旗后解锁下一关。宝石是可选挑战，每关三颗，共 24 颗。通关后可在「选择关卡」查看最佳收集记录并重玩。
+
+| 关卡 | 攻略 |
+|---|---|
+| 1 · 阳光草甸 | 先跳上较低的悬台，再走到平台右侧起跳，够到上层金币和宝石。 |
+| 2 · 琥珀沙丘 | 留出助跑距离，越过连续缺口。尖刺前稍停一下，等巡逻敌人走开再跳。 |
+| 3 · 暮色山谷 | 木桥会左右移动。等桥靠近岸边再起跳，站稳后观察另一端。 |
+| 4 · 风车高地 | 低处是主路。想拿高处的宝石，就在升降台接近地面时跳上去，随它上升。 |
+| 5 · 森林秘径 | 顺着木台跳到树冠，拿到金钥匙后向右落回主路，靠近门即可打开。 |
+| 6 · 冰霜山口 | 冰面上松开方向键仍会滑行。提前反向制动，为缺口边缘留出余量。 |
+| 7 · 熔岩工坊 | 等喷火提示变成「安全」再通过。踏上限时桥后持续向前，桥掉落后会恢复。 |
+| 8 · 云端归途 | 搭升降台、过冰面、走上层取钥匙，再穿过限时桥和火焰抵达终点。 |
+
+### 操作
 
 | 动作 | 键盘 | 手柄（Xbox 布局） |
 |---|---|---|
@@ -20,7 +39,7 @@
 | 暂停 / 继续 | Esc、P | Start |
 | 菜单选择 / 确认 | 方向键 / Enter | 十字键 / A |
 | 检查点重来 | R / 暂停菜单 | 暂停菜单 |
-| 全屏切换 | F11 / 设置菜单 | Sound & controls → Toggle fullscreen |
+| 全屏切换 | F11 / 设置菜单 | 设置 / Settings → Toggle fullscreen |
 | 菜单返回 / 暂停后继续 | Esc | B |
 
 手柄断连或游戏失去焦点会自动暂停，重新连接后按 A 或 B 继续。
@@ -51,12 +70,18 @@ godot --headless --path . --export-release Windows
 - `tests/smoke.gd`：本地 Godot 自动化玩法检查，测试存档独立于用户进度。
 - `tests/handheld.gd`：模拟手柄输入验证从标题页开始、菜单返回、移动、暂停及断连保护。
 - `tests/verify_branding.py`：直接读取 Windows EXE 资源，逐字节比对六种尺寸的品牌图标。
-- `tests/traverse.gd`：用移动、跳跃输入与前方地形探测完整跑通三关。
+- `tests/traverse.gd`：用移动、跳跃输入与前方地形探测完整跑通八关。
 - `tests/capture.gd`：有图形桌面的环境中运行，生成标题和游戏截图。
 - `assets/CREDITS.txt`：素材作者、下载链接和许可。
 
 ## 验证范围
 
-已使用本机 Godot 4.7.2 无界面执行自动化测试并导出桌面包。基础检查 47 项、掌机专项 16 项，以及 Windows EXE 图标资源校验均通过。测试覆盖三关出生落地、移动、长短跳、金币、伤害和无敌保护、检查点、暂停、通关、解锁与存档。另外已通过自动输入机器人实际跑完三个关卡的路线检查；仍不等同于人工完整通关。
+已使用本机 Godot 4.7.2 无界面执行自动化测试并导出桌面包。基础及新关卡检查 63 项、掌机专项 16 项，以及 Windows EXE 图标资源校验均通过。测试覆盖三关出生落地、移动、长短跳、金币、伤害和无敌保护、检查点、暂停、通关、解锁与存档。另外已通过自动输入机器人实际跑完八个关卡的路线检查；仍不等同于人工完整通关。
 
-当前自动化执行环境没有可用的 macOS 显示服务，图形窗口启动报 OpenGL 上下文错误，因此尚未完成画面截图、实际扬声器听感、实体手柄、Windows 和 Steam Deck 真机验收。
+已在 Mac 图形窗口检查风车高地的实机画面。实体 Windows 掌机、手柄、扬声器听感和 Steam Deck 仍待人工验收。
+
+## 浏览器版
+
+使用 Godot 4.7.2 的 Web 导出模板运行 `scripts/build-web.sh`，得到 `builds/CloudberryRun-Web.zip`。解压后将同一目录下的全部文件一起部署到 HTTPS 静态服务器，以 `index.html` 为入口。单线程导出需要 WebAssembly 和 WebGL 2。游戏进度与语言偏好保存在当前浏览器的站点数据中。
+
+本机试玩可在项目目录运行 `python3 -m http.server 8765 --bind 127.0.0.1 --directory builds/web`，然后访问 `http://127.0.0.1:8765/`。点击游戏后可使用键盘游玩并启用浏览器音频。

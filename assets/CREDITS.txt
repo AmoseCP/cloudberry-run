@@ -24,3 +24,7 @@ created for this project. No Nintendo artwork, music, characters or logos.
 
 0.1.1 branding: original Cloudberry mascot vector in icon.svg.
 logo.png and six-size cloudberry.ico are generated from it with local Godot.
+
+UI font: Noto Sans SC, subset for Chinese and English game text.
+Source: https://github.com/google/fonts/tree/main/ofl/notosanssc
+SIL Open Font License 1.1; see NOTO-LICENSE.txt.

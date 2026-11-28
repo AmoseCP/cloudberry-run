@@ -2,13 +2,20 @@ extends Node2D
 
 const Player = preload("res://scripts/player.gd")
 const Backdrop = preload("res://scripts/backdrop.gd")
-const LEVEL_NAMES = ["Meadow postcard", "Amber dunes", "Violet summit"]
-const THEMES = ["grass", "sand", "purple"]
+const Levels = preload("res://scripts/levels.gd")
+const Course = preload("res://scripts/course.gd")
+const LEVEL_NAMES = Levels.NAMES
+const THEMES = Levels.THEMES
 var mode := "menu"
 var level_index := 0
 var unlocked := 0
 var completed := false
 var coins := 0
+var gems_collected := 0
+var best_gems := {}
+var course
+var level_width := 4800.0
+var celebration_time := 0.0
 var hearts := 3
 var elapsed := 0.0
 var camera_x := 0.0
@@ -34,7 +41,13 @@ var clock := 0.0
 var goal_x := 4540.0
 var checkpoint_sprite: Sprite2D
 var save_path := "user://progress.cfg"
+var language := "zh_CN"
 var menu_back: Callable
+const Chinese = preload("res://scripts/chinese.gd")
+const UI_FONT = preload("res://assets/fonts/cloudberry-ui.ttf")
+
+func loc(message: String) -> String:
+	return Chinese.TEXT.get(message, message) if language == "zh_CN" else message
 
 func _ready() -> void:
 	setup_input()
@@ -112,13 +125,22 @@ func sound(name_: String) -> void:
 func load_progress() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(save_path) == OK:
-		unlocked = clampi(int(cfg.get_value("game", "unlocked", 0)), 0, 2)
+		language = "en" if cfg.get_value("ui", "language", "zh_CN") == "en" else "zh_CN"
+		unlocked = clampi(int(cfg.get_value("game", "unlocked", 0)), 0, LEVEL_NAMES.size() - 1)
 		completed = bool(cfg.get_value("game", "completed", false))
+		if int(cfg.get_value("game", "schema", 1)) < 2 and completed:
+			unlocked = maxi(unlocked, 3)
+			completed = false
+		var stored_gems = cfg.get_value("game", "best_gems", {})
+		best_gems = stored_gems if stored_gems is Dictionary else {}
 		music_volume = clampf(float(cfg.get_value("audio", "music", 0.55)), 0, 1)
 		effects_volume = clampf(float(cfg.get_value("audio", "effects", 0.8)), 0, 1)
 
 func save_progress() -> void:
 	var cfg := ConfigFile.new()
+	cfg.set_value("ui", "language", language)
+	cfg.set_value("game", "schema", 2)
+	cfg.set_value("game", "best_gems", best_gems)
 	cfg.set_value("game", "unlocked", unlocked)
 	cfg.set_value("game", "completed", completed)
 	cfg.set_value("audio", "music", music_volume)
@@ -137,14 +159,16 @@ func box(color: Color, radius := 20) -> StyleBoxFlat:
 
 func label(text_: String, size: int, color := Color("173e43")) -> Label:
 	var l := Label.new()
-	l.text = text_
+	l.add_theme_font_override("font", UI_FONT)
+	l.text = loc(text_)
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", color)
 	return l
 
 func button(text_: String, callback: Callable) -> Button:
 	var b := Button.new()
-	b.text = text_
+	b.add_theme_font_override("font", UI_FONT)
+	b.text = loc(text_)
 	b.custom_minimum_size = Vector2(300, 46)
 	b.add_theme_font_size_override("font_size", 22)
 	b.add_theme_color_override("font_color", Color("173e43"))
@@ -162,7 +186,8 @@ func button(text_: String, callback: Callable) -> Button:
 
 func clear_ui() -> void:
 	for child in overlay.get_children():
-		child.free()
+		overlay.remove_child(child)
+		child.queue_free()
 	overlay.show()
 
 func panel(title_: String, subtitle: String) -> VBoxContainer:
@@ -206,14 +231,15 @@ func show_title() -> void:
 	margin.add_child(column)
 	column.add_child(label("A LITTLE ADVENTURE, A BIG BLUE SKY", 18, Color("426e64")))
 	column.add_child(label("Cloudberry\nRun", 60))
-	column.add_child(label("Three trails. A pocketful of sunshine.", 24))
+	column.add_child(label("Eight trails. A pocketful of sunshine.", 24))
 	var gap := Control.new()
 	gap.custom_minimum_size.y = 10
 	column.add_child(gap)
 	var start := button("Continue adventure  →" if unlocked > 0 else "Let's go!  →", func(): start_level(unlocked))
 	start.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	column.add_child(start)
-	for spec in [["Choose a trail", show_levels], ["Sound & controls", show_settings], ["Credits", show_credits], ["Quit", func(): get_tree().quit()]]:
+	for spec in [["Choose a trail", show_levels], ["Settings", show_settings], ["Credits", show_credits], ["Quit", func(): get_tree().quit()]]:
+		if OS.has_feature("web") and spec[0] == "Quit": continue
 		var b := button(spec[0], spec[1])
 		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		column.add_child(b)
@@ -228,22 +254,34 @@ func show_title() -> void:
 
 func show_levels() -> void:
 	menu_back = show_title
-	var v := panel("Pick your trail", "Reach the flag to unlock the next postcard.")
-	for i in range(3):
+	var v := panel("Pick your trail", "Eight postcards. Three hidden gems on every trail.")
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 16)
+	grid.add_theme_constant_override("v_separation", 10)
+	v.add_child(grid)
+	var choices: Array[Button] = []
+	for i in range(LEVEL_NAMES.size()):
 		var index := i
-		var b := button("%02d   %s%s" % [i + 1, LEVEL_NAMES[i], "  • locked" if i > unlocked else ""], func(): start_level(index))
+		var status := loc("locked") if i > unlocked else loc("%d/3 gems") % int(best_gems.get(str(i), 0))
+		var b := button("%02d   %s\n%s" % [i + 1, loc(LEVEL_NAMES[i]), status], func(): start_level(index))
+		b.add_theme_font_size_override("font_size", 20)
+		b.custom_minimum_size = Vector2(370, 70)
 		b.disabled = i > unlocked
-		v.add_child(b)
-		if i == 0:
-			b.grab_focus()
-	v.add_child(button("Back", show_title))
+		grid.add_child(b)
+		choices.append(b)
+	choices[mini(unlocked, choices.size() - 1)].grab_focus()
+	v.add_child(button("Back  /  B", show_title))
 
 func show_settings() -> void:
-	var previous := mode
-	menu_back = show_pause if previous == "paused" else show_title
+	if mode != "settings":
+		menu_back = show_pause if mode == "paused" else show_title
 	mode = "settings"
-	var v := panel("Make yourself at home", "Keyboard + gamepad, from the first screen to the last.")
+	var v := panel("Settings", "Keyboard + gamepad, from the first screen to the last.")
 	v.add_child(label("Move   A / D · arrows · left stick / D-pad\nJump   Space / W · A     (hold for a higher jump)\nRun   Shift / X · X         Pause   Esc / Start\nRestart   R / pause menu      Back   B\nFullscreen   F11 / button below", 19))
+	var language_button := button("语言 / Language    简体中文" if language == "zh_CN" else "Language / 语言    English", toggle_language)
+	language_button.name = "Language"
+	v.add_child(language_button)
 	for item in ["Music", "Effects"]:
 		var is_music: bool = item == "Music"
 		v.add_child(label(item + " volume  ·  ← / →", 19))
@@ -266,9 +304,17 @@ func show_settings() -> void:
 	v.add_child(back)
 	back.grab_focus()
 
+func toggle_language() -> void:
+	language = "en" if language == "zh_CN" else "zh_CN"
+	save_progress()
+	build_hud()
+	show_settings()
+	var language_button := overlay.find_child("Language", true, false) as Button
+	language_button.grab_focus()
+
 func show_credits() -> void:
 	menu_back = show_title
-	var v := panel("Made for the joy of jumping", "Cloudberry Run  /  0.1.1")
+	var v := panel("Made for the joy of jumping", "Cloudberry Run  /  0.2.2")
 	v.add_child(label("Art & sound effects  ·  Kenney\nNew Platformer Pack 1.0  ·  CC0\n\nMusic  ·  Mopz\nPlatformer music / lsc_ingame  ·  CC0\n\nBuilt with Godot Engine  ·  MIT\nFull sources and licenses: assets/CREDITS.txt", 20))
 	var b := button("Back to the meadow", show_title)
 	v.add_child(b)
@@ -277,6 +323,8 @@ func show_credits() -> void:
 func start_level(index: int) -> void:
 	level_index = index
 	coins = 0
+	gems_collected = 0
+	clock = 0
 	hearts = 3
 	elapsed = 0
 	checkpoint_active = false
@@ -295,6 +343,18 @@ func build_level(index: int) -> void:
 	movers.clear()
 	particles.clear()
 	camera_x = 0
+	course = null
+	goal_x = 4540
+	level_width = 4800
+	if index >= 3:
+		course = Course.new()
+		course.game = self
+		world.add_child(course)
+		var spec := Levels.course(index)
+		level_width = spec.length * 64
+		course.build(spec, THEMES[index])
+		spawn_player()
+		return
 	var gaps: Array = [[18, 19], [39, 40], [58, 59]]
 	if index == 1:
 		gaps = [[17, 19], [35, 37], [53, 55]]
@@ -308,13 +368,13 @@ func build_level(index: int) -> void:
 		platform(Rect2(x * 64, 608, 64, 192), THEMES[index], true)
 		if x % 7 == 3:
 			sprite("bush" if index != 1 else "cactus", Vector2(x * 64 + 32, 576))
-	for data in [[6, 480, 3], [12, 380, 3], [23, 480, 3], [29, 380, 3], [43, 470, 4], [49, 360, 3], [61, 480, 3], [67, 390, 3]]:
-		platform(Rect2(data[0] * 64, data[1], data[2] * 64, 32), THEMES[index])
+	for data in [[6, 528, 5], [12, 448, 3], [23, 528, 5], [29, 448, 3], [43, 528, 5], [49, 448, 3], [61, 528, 5], [67, 448, 3]]:
+		platform(Rect2(data[0] * 64, data[1], data[2] * 64, 32), THEMES[index], false, true)
 		for j in range(data[2]):
 			add_pickup(Vector2(data[0] * 64 + j * 64 + 32, data[1] - 50), false)
 	for x in [4, 5, 9, 10, 22, 27, 32, 42, 47, 60, 68, 69]:
 		add_pickup(Vector2(x * 64 + 32, 560), false)
-	for p in [Vector2(880, 280), Vector2(1940, 280), Vector2(3230, 260)]:
+	for p in [Vector2(880, 395), Vector2(1940, 395), Vector2(3230, 395)]:
 		add_pickup(p, true)
 	for data in [[700, 580, 650, 1050], [1650, 580, 1430, 1950], [2920, 580, 2820, 3220], [4350, 580, 4288, 4470]]:
 		var s := sprite("slime_normal_walk_a", Vector2(data[0], data[1]), "Enemies")
@@ -342,6 +402,9 @@ func build_level(index: int) -> void:
 	checkpoint_sprite = sprite("flag_blue_a", Vector2(2688, 546), "Tiles", Vector2(96, 96))
 	sprite("sign_right", Vector2(240, 576))
 	sprite("flag_green_a", Vector2(goal_x, 512), "Tiles", Vector2(160, 160))
+	spawn_player()
+
+func spawn_player() -> void:
 	player = Player.new()
 	player.game = self
 	player.position = checkpoint
@@ -351,7 +414,7 @@ func build_level(index: int) -> void:
 	world.add_child(camera)
 	build_hud()
 
-func platform(rect: Rect2, theme_: String, ground := false) -> void:
+func platform(rect: Rect2, theme_: String, ground := false, one_way := false) -> void:
 	var body := StaticBody2D.new()
 	body.position = rect.position + rect.size / 2
 	world.add_child(body)
@@ -360,6 +423,7 @@ func platform(rect: Rect2, theme_: String, ground := false) -> void:
 	shape.size = rect.size
 	col.shape = shape
 	body.add_child(col)
+	col.one_way_collision = one_way
 	for x in range(int(rect.size.x / 64)):
 		var filename := "terrain_%s_block_top" % theme_ if ground else "terrain_%s_horizontal_middle" % theme_
 		sprite(filename, rect.position + Vector2(x * 64 + 32, 32))
@@ -379,11 +443,13 @@ func build_hud() -> void:
 	hud.add_child(p)
 	hud_label = label("", 23)
 	p.add_child(hud_label)
-	var top := label("%02d / %s" % [level_index + 1, LEVEL_NAMES[level_index].to_upper()], 20)
+	var top := label("%02d / %s" % [level_index + 1, loc(LEVEL_NAMES[level_index]).to_upper()], 20)
 	top.position = Vector2(740, 38)
 	hud.add_child(top)
 	hint_label = label("Move  A/D / stick     Jump  Space / A     Run  Shift / X     Pause  Esc / Start", 18)
-	hint_label.position = Vector2(28, 678)
+	hint_label.position = Vector2(28, 660)
+	hint_label.size = Vector2(1224, 52)
+	hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hud.add_child(hint_label)
 
 func show_pause() -> void:
@@ -394,7 +460,7 @@ func show_pause() -> void:
 	v.add_child(b)
 	b.grab_focus()
 	v.add_child(button("Restart from checkpoint", func(): respawn(); resume()))
-	v.add_child(button("Sound & controls", show_settings))
+	v.add_child(button("Settings", show_settings))
 	v.add_child(button("Trail selection", func(): mode = "menu"; show_levels()))
 	v.add_child(button("Main menu", show_title))
 
@@ -409,6 +475,7 @@ func respawn() -> void:
 	player.coyote = 0
 	player.invincible = 1.8
 	hearts = 3
+	if course != null: course.reset_mechanisms()
 
 func hurt(fall := false) -> void:
 	if player.invincible > 0 and not fall: return
@@ -424,16 +491,29 @@ func hurt(fall := false) -> void:
 func finish_level() -> void:
 	menu_back = show_title
 	mode = "won"
-	unlocked = maxi(unlocked, mini(level_index + 1, 2))
-	if level_index == 2: completed = true
+	unlocked = maxi(unlocked, mini(level_index + 1, LEVEL_NAMES.size() - 1))
+	best_gems[str(level_index)] = maxi(int(best_gems.get(str(level_index), 0)), gems_collected)
+	if level_index == LEVEL_NAMES.size() - 1: completed = true
 	save_progress()
 	sound("magic")
-	var v := panel("A pocketful of sunshine!" if level_index < 2 else "Every trail, a little brighter.", "TRAIL %02d COMPLETE  ·  %d coins  ·  %02d:%02d" % [level_index + 1, coins, int(elapsed) / 60, int(elapsed) % 60])
-	var b := button("Next trail  →" if level_index < 2 else "Back home  →", func():
-		if level_index < 2: start_level(level_index + 1)
+	var v := panel("A pocketful of sunshine!" if level_index < LEVEL_NAMES.size() - 1 else "Every trail, a little brighter.", loc("TRAIL %02d COMPLETE  ·  %d coins  ·  %02d:%02d") % [level_index + 1, coins, int(elapsed) / 60, int(elapsed) % 60])
+	var b := button("Next trail  →" if level_index < LEVEL_NAMES.size() - 1 else "Back home  →", func():
+		if level_index < LEVEL_NAMES.size() - 1: start_level(level_index + 1)
 		else: show_title())
 	v.add_child(b)
 	b.grab_focus()
+	v.add_child(label(loc("Hidden gems this trail: %d / 3") % gems_collected, 21))
+	if level_index == LEVEL_NAMES.size() - 1:
+		var total := 0
+		for value in best_gems.values(): total += int(value)
+		v.add_child(label(loc("ALL 8 TRAILS COMPLETE  /  Collection: %d / 24 gems") % total, 21))
+		celebration_time = 0
+		var celebration := label("WELCOME HOME, CLOUDBERRY!", 26, Color("ba5a72"))
+		v.add_child(celebration)
+		var tween := create_tween().set_loops()
+		tween.tween_property(celebration, "modulate:a", 0.55, 0.7)
+		tween.tween_property(celebration, "modulate:a", 1.0, 0.7)
+		celebration.tree_exiting.connect(tween.kill)
 	v.add_child(button("Play this trail again", func(): start_level(level_index)))
 	v.add_child(button("Choose a trail", func(): mode = "menu"; show_levels()))
 
@@ -461,14 +541,19 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("restart") and mode == "playing": respawn()
 
 func _physics_process(dt: float) -> void:
+	if mode == "won" and level_index == LEVEL_NAMES.size() - 1:
+		celebration_time += dt
+		if celebration_time < 6 and int(celebration_time * 8) != int((celebration_time - dt) * 8):
+			burst(Vector2(camera.position.x + randf_range(-500, 500), randf_range(100, 320)), Color("f5cf6e"))
+		update_particles(dt)
 	if mode != "playing": return
 	clock += dt
 	elapsed += dt
-	camera.position.x = lerpf(camera.position.x, clampf(player.position.x + 160, 640, 4160), 1 - exp(-6 * dt))
+	camera.position.x = lerpf(camera.position.x, clampf(player.position.x + 160, 640, level_width - 640), 1 - exp(-6 * dt))
 	camera_x = camera.position.x - 640
-	hud_label.text = "%s   |   %03d coins   |   %02d:%02d" % ["♥".repeat(hearts) + "♡".repeat(3 - hearts), coins, int(elapsed) / 60, int(elapsed) % 60]
-	if elapsed > 12:
-		hint_label.text = "Find the green flag  →      Esc / Start: pause" + ("     • Checkpoint saved" if checkpoint_active else "")
+	hud_label.text = loc("%s   |   %03d coins   |   %02d:%02d") % ["♥".repeat(hearts) + "♡".repeat(3 - hearts), coins, int(elapsed) / 60, int(elapsed) % 60]
+	if elapsed > 12 and course == null:
+		hint_label.text = loc("Find the green flag  →      Esc / Start: pause") + (loc("     • Checkpoint saved") if checkpoint_active else "")
 	for item in pickups:
 		if item.taken: continue
 		item.node.position.y = item.origin.y + sin(clock * 3 + item.origin.x) * 5
@@ -476,12 +561,13 @@ func _physics_process(dt: float) -> void:
 			item.taken = true
 			item.node.hide()
 			coins += 5 if item.gem else 1
+			if item.gem: gems_collected += 1
 			sound("gem" if item.gem else "coin")
 			burst(item.origin, Color("f5cf6e"))
 	for enemy in enemies:
 		if not enemy.alive: continue
 		var s: Sprite2D = enemy.node
-		s.position.x += enemy.direction * (80 + level_index * 18) * dt
+		s.position.x += enemy.direction * (80 + mini(level_index, 3) * 18) * dt
 		if s.position.x < enemy.left: enemy.direction = 1.0
 		if s.position.x > enemy.right: enemy.direction = -1.0
 		s.flip_h = enemy.direction > 0
@@ -499,13 +585,16 @@ func _physics_process(dt: float) -> void:
 		if hazard.intersects(Rect2(player.position - Vector2(14, 23), Vector2(28, 46))): hurt()
 	for mover in movers:
 		mover.node.position = mover.origin + Vector2(sin(clock * 1.5) * 65, 0)
-	if not checkpoint_active and absf(player.position.x - 2688) < 48 and player.position.y > 450:
+	if course == null and not checkpoint_active and absf(player.position.x - 2688) < 48 and player.position.y > 450:
 		checkpoint_active = true
 		checkpoint = Vector2(2688, 520)
 		checkpoint_sprite.texture = tex("Tiles", "flag_green_a")
 		sound("magic")
-	if player.position.x > goal_x and player.position.y > 420:
+	if player.position.x > goal_x and player.position.y > 420 and (course == null or course.can_finish()):
 		finish_level()
+	update_particles(dt)
+
+func update_particles(dt: float) -> void:
 	for particle in particles:
 		particle.life -= dt
 		particle.pos += particle.vel * dt

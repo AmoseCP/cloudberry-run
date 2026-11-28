@@ -37,7 +37,10 @@ func _physics_process(dt: float) -> void:
 		buffered = 0.14
 	var direction := Input.get_axis("left", "right")
 	var speed := 370.0 if Input.is_action_pressed("run") else 270.0
-	velocity.x = move_toward(velocity.x, direction * speed, (2100.0 if is_on_floor() else 1300.0) * dt)
+	var acceleration := 2100.0 if is_on_floor() else 1300.0
+	if is_on_floor() and game.course != null and game.course.on_ice(position):
+		acceleration = 430.0 if absf(direction) > 0.1 else 120.0
+	velocity.x = move_toward(velocity.x, direction * speed, acceleration * dt)
 	if absf(direction) > 0.1:
 		facing = signf(direction)
 	velocity.y = minf(velocity.y + 1450.0 * dt, 880)

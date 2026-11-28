@@ -8,7 +8,7 @@ func run() -> void:
 	root.add_child(game)
 	await process_frame
 	var failed := false
-	for level in range(3):
+	for level in range(game.LEVEL_NAMES.size()):
 		game.start_level(level)
 		Input.action_press("right")
 		Input.action_press("run")
@@ -28,6 +28,10 @@ func run() -> void:
 				var origin: Vector2 = p.position + Vector2(105, 0)
 				var query := PhysicsRayQueryParameters2D.create(origin, origin + Vector2(0, 250), 1)
 				var should_jump: bool = p.get_world_2d().direct_space_state.intersect_ray(query).is_empty()
+				if game.course != null and game.course.key_node != null and not game.course.has_key:
+					var key_x: float = game.course.key_node.position.x
+					var distance: float = key_x - p.position.x
+					if (distance > 465 and distance < 515) or (distance > 200 and distance < 235): should_jump = true
 				for enemy in game.enemies:
 					var dx: float = enemy.node.position.x - p.position.x
 					if enemy.alive and dx > 0 and dx < 120: should_jump = true
