@@ -323,5 +323,11 @@ const TEXT = {
 	"Choose the kit": "选择机件",
 	"Shore depot": "岸边回收站",
 	"Amphibious rescue": "两栖救援",
-	"Tap jump at a service bay to swap wheels and floats.": "在维修点按跳跃，在轮胎和浮筒之间切换。"
+	"Tap jump at a service bay to swap wheels and floats.": "在维修点按跳跃，在轮胎和浮筒之间切换。",
+	"Follow and wait": "跟随与等待",
+	"Service crawlspace": "维修矮洞",
+	"Two pressure plates": "双人压板",
+	"Parallel roofs": "并行屋顶",
+	"Rooftop partners": "屋顶伙伴",
+	"Jump toggles robot follow. Press up at the vent, then stand on your plate.": "按跳跃切换机器人跟随，在通风口按上方向派出它，再去踩自己的压板。"
 }
