@@ -269,5 +269,11 @@ const TEXT = {
 	"Low clouds": "低云走廊",
 	"Ridge currents": "山脊气流",
 	"Ridge voyage": "山脊远航",
-	"Glide through the rings. Tap jump to restart thrust.": "滑翔穿过圆环，按跳跃重新推升飞机。"
+	"Glide through the rings. Tap jump to restart thrust.": "滑翔穿过圆环，按跳跃重新推升飞机。",
+	"Fixed drop": "定点投递",
+	"High and low": "高低投递门",
+	"Moving receiver": "移动接收车",
+	"Ordered cargo": "有序货运",
+	"Evening flight": "暮色航班",
+	"Line up with each cargo ring and tap jump to drop the parcel.": "对准当前投递环，按跳跃键放下包裹。"
 }
