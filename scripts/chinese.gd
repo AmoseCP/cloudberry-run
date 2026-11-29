@@ -239,5 +239,11 @@ const TEXT = {
 	"Double plate": "双重压板",
 	"Box yard": "货箱堆场",
 	"Warehouse relay": "仓库接力",
-	"Push every crate onto its plate to open the gate.": "把每个箱子推到压板上，打开出口。"
+	"Push every crate onto its plate to open the gate.": "把每个箱子推到压板上，打开出口。",
+	"Inversion booth": "重力翻转舱",
+	"Ceiling path": "天花板过道",
+	"Opposite floors": "上下双层",
+	"Keystone ceiling": "拱顶密钥",
+	"Gravity gallery": "双向引力廊",
+	"Press up to flip gravity and pass alternating barriers.": "按上方向翻转重力，穿过上下交错的障碍。"
 }
