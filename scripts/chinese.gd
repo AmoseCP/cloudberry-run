@@ -20,7 +20,7 @@ const TEXT = {
 	"Effects volume  ·  ← / →": "音效音量  ·  ← / →",
 	"Toggle fullscreen": "切换全屏",
 	"Made for the joy of jumping": "制作名单",
-	"Cloudberry Run  /  0.6.0": "云莓快跑  /  0.6.0",
+	"Cloudberry Run  /  0.7.0": "云莓快跑  /  0.7.0",
 	"Back to the meadow": "返回主菜单",
 	"Take a breather": "游戏暂停",
 	"Back to the trail": "继续游戏",
@@ -206,5 +206,10 @@ const TEXT = {
 	"Rampart shadows": "城墙阴影",
 	"Broken keep": "残破高堡",
 	"Holdfast ascent": "要塞攀登",
-	"Watch the shadow. Wait for the falling rock to clear.": "留意地面阴影，等落石消失后再通过。"
+	"Watch the shadow. Wait for the falling rock to clear.": "留意地面阴影，等落石消失后再通过。",
+	"Homeward relay": "返乡接力",
+	"Cloudberry homecoming": "云莓归航",
+	"Use the trail mechanisms to reach home.": "利用沿途机关，踏上归途。",
+	"Final sprint: hold run to the flag.": "最后冲刺，按住加速冲向绿旗。",
+	"Final sprint: %.2fs": "最终冲刺用时：%.2f 秒"
 }

@@ -20,6 +20,21 @@ func run() -> void:
 		for frame in range(4000):
 			await physics_frame
 			if game.mode != "playing": break
+			if game.journey.kind == 14:
+				var go := true
+				Input.action_release("jump")
+				Input.action_release("fly_up")
+				for i in range(game.journey.gates.size()):
+					var gate = game.journey.gates[i]
+					var x: float = game.player.position.x
+					if gate.mechanism == 1 and x > gate.x - 34 and x < gate.end:
+						Input.action_press("jump")
+					if gate.mechanism == 8 and absf(x - gate.x) < 28:
+						Input.action_press("fly_up")
+					if gate.mechanism == 4 and gate.x - x > 28 and gate.x - x < 140 and game.journey.beam_phase(i) != 0:
+						go = false
+				if go: Input.action_press("right")
+				else: Input.action_release("right")
 			if game.journey.kind == 13:
 				var safe := true
 				for i in range(game.journey.gates.size()):
@@ -68,7 +83,7 @@ func run() -> void:
 		Input.action_release("fly_up")
 		var ok: bool = game.mode == "won" and game.journey.checkpoint_passed and game.gems_collected == 3 and game.lives == 3 and game.hearts == 3
 		print("JOURNEY ", level + 1, " ", "PASS" if ok else "FAIL", " x=", game.player.position.x, " gems=", game.gems_collected, " lives=", game.lives)
-		if not ok: failed += 1
+		if not ok or (level + 1 == 100 and game.journey.sprint_result() <= 0): failed += 1
 	DirAccess.remove_absolute(game.save_path)
 	for node in game.get_children():
 		if node is AudioStreamPlayer: node.stop()

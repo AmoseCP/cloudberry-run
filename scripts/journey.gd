@@ -11,6 +11,8 @@ const Switches = preload("res://scripts/chapters/switches.gd")
 const Portals = preload("res://scripts/chapters/portals.gd")
 const Shields = preload("res://scripts/chapters/shields.gd")
 const Rocks = preload("res://scripts/chapters/rocks.gd")
+const Finale = preload("res://scripts/chapters/finale.gd")
+var sprint_started := -1.0
 var game: Node
 var variant := 0
 var kind := 0
@@ -31,7 +33,11 @@ func build(index: int) -> void:
 	kind = index / 5
 	variant = index % 5
 	var routes := [Springs.ROUTES, Wind.ROUTES, Belts.ROUTES, Lifts.ROUTES, Beams.ROUTES, Moon.ROUTES, Magnets.ROUTES, Switches.ROUTES, Portals.ROUTES, Shields.ROUTES]
-	var route: Array = Rocks.ROUTES[variant] if kind == 13 else routes[kind][variant]
+	var route: Array
+	match kind:
+		13: route = Rocks.ROUTES[variant]
+		14: route = Finale.ROUTES[variant]
+		_: route = routes[kind][variant]
 	var last: Array = route.back()
 	var length: int = int(last[0]) + int(last[1]) + 22
 	game.level_width = length * 64
@@ -44,8 +50,9 @@ func build(index: int) -> void:
 		add_ground(cursor, tile, theme)
 		cursor = tile + width
 		var launch_x: float = tile * 64 - 37
-		var sprite: Sprite2D = game.sprite("spring" if kind == 0 else ("bridge" if kind == 3 else "sign_right"), Vector2(launch_x, 580))
-		gates.append({"x": launch_x, "end": cursor * 64.0, "node": sprite})
+		var mechanism: int = int(gap[2]) if kind == 14 else kind
+		var sprite: Sprite2D = game.sprite("spring" if mechanism == 0 else ("bridge" if mechanism == 3 else "sign_right"), Vector2(launch_x, 580))
+		gates.append({"x": launch_x, "end": cursor * 64.0, "node": sprite, "mechanism": mechanism})
 	add_ground(cursor, length, theme)
 	if kind == 13:
 		for gate in gates:
@@ -128,6 +135,9 @@ func update_route(dt: float) -> void:
 	if kind == 13:
 		update_rocks(p)
 		return
+	if kind == 14:
+		update_finale(p, dt)
+		return
 	for gate in gates:
 		if p.is_on_floor() and absf(p.position.x - gate.x) < 26 and p.position.y > 550:
 			p.velocity.y = -825
@@ -145,6 +155,27 @@ func update_wind(p: CharacterBody2D, dt: float) -> void:
 		return
 
 func _draw() -> void:
+	if kind == 14:
+		for gate in gates:
+			if gate.mechanism == 1:
+				draw_rect(Rect2(gate.x - 45, 335, gate.end - gate.x + 70, 273), Color(0.3, 0.8, 0.9, 0.24))
+			elif gate.mechanism == 8:
+				for x in [gate.x, gate.end + 40]:
+					draw_arc(Vector2(x, 575), 30, PI, TAU, 24, Color("a384cf"), 8, true)
+			elif gate.mechanism == 4:
+				var index := gates.find(gate)
+				var colors := [Color("77cbb5"), Color("f7bb55"), Color("ee5573")]
+				var phase := beam_phase(index)
+				draw_circle(Vector2(gate.x, 370), 10, colors[phase])
+				if phase == 2:
+					draw_rect(Rect2(gate.x - 8, 382, 16, 226), colors[phase])
+		if variant == 1:
+			var x: float = gates.back().end + 336
+			for i in range(4):
+				for j in range(3):
+					var paint := Color("f7e8b8") if (i + j) % 2 == 0 else Color("748295")
+					draw_rect(Rect2(x + j * 10, 561 + i * 11, 10, 11), paint)
+		return
 	if kind == 2:
 		for i in range(gates.size()):
 			var x: float = gates[i].x - 285
@@ -241,6 +272,7 @@ func update_lifts(p: CharacterBody2D, dt: float) -> void:
 func reset_after_respawn() -> void:
 	riding = false
 	shield = 0
+	sprint_started = -1
 
 func beam_phase(index: int) -> int:
 	var time := fposmod(track_time + index * (1.1 + variant * 0.12), 4.6)
@@ -331,3 +363,41 @@ func update_rocks(p: CharacterBody2D) -> void:
 		if gate.node.visible and absf(p.position.x - gate.x) < 39 and absf(p.position.y - y) < 41:
 			game.hurt()
 			if game.mode != "playing": return
+
+func update_finale(p: CharacterBody2D, dt: float) -> void:
+	var message := "Use the trail mechanisms to reach home."
+	if variant == 1 and p.position.x >= gates.back().end + 336:
+		if sprint_started < 0: sprint_started = track_time
+		game.hint_label.text = game.loc("Final sprint: hold run to the flag.") + "  %.1fs" % (track_time - sprint_started)
+		return
+	for i in range(gates.size()):
+		var gate := gates[i]
+		if p.position.x < gate.x - 200 or p.position.x > gate.end + 60: continue
+		match int(gate.mechanism):
+			0:
+				message = "Run over the springs to cross wide gaps."
+				if p.is_on_floor() and absf(p.position.x - gate.x) < 26:
+					p.velocity.y = -825
+					p.coyote = 0
+					game.sound("jump")
+			1:
+				message = "Hold jump in the rising wind to glide across."
+				if p.position.x >= gate.x - 45 and Input.is_action_pressed("jump"):
+					p.velocity.y = move_toward(p.velocity.y, -105 if p.position.y > 480 else 65, dt * 4200)
+			4:
+				message = "Wait for the beam to turn green before crossing."
+				if beam_phase(i) == 2 and absf(p.position.x - gate.x) < 25:
+					game.hurt()
+			8:
+				message = "Stand in a colored arch and press up to teleport."
+				if p.is_on_floor() and absf(p.position.x - gate.x) < 37 and Input.is_action_just_pressed("fly_up"):
+					p.position = Vector2(gate.end + 40, 582)
+					p.velocity.y = 0
+					burst_portal(p.position)
+					game.sound("magic")
+		break
+	game.hint_label.text = game.loc(message)
+	queue_redraw()
+
+func sprint_result() -> float:
+	return track_time - sprint_started if sprint_started >= 0 else -1.0

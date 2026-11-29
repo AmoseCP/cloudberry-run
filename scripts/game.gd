@@ -362,7 +362,7 @@ func toggle_language() -> void:
 
 func show_credits() -> void:
 	menu_back = show_title
-	var v := panel("Made for the joy of jumping", "Cloudberry Run  /  0.6.0")
+	var v := panel("Made for the joy of jumping", "Cloudberry Run  /  0.7.0")
 	v.add_child(label("Art & sound effects  ·  Kenney\nNew Platformer Pack 1.0  ·  CC0\n\nMusic  ·  Mopz\nPlatformer music / lsc_ingame  ·  CC0\n\nBuilt with Godot Engine  ·  MIT\nFull sources and licenses: assets/CREDITS.txt", 20))
 	var b := button("Back to the meadow", show_title)
 	v.add_child(b)
@@ -650,6 +650,8 @@ func finish_level() -> void:
 		var total := 0
 		for value in best_gems.values(): total += int(value)
 		v.add_child(label(loc("ALL %d TRAILS COMPLETE  /  Collection: %d / %d gems") % [LEVEL_NAMES.size(), total, LEVEL_NAMES.size() * 3], 21))
+		if journey != null and journey.sprint_result() >= 0:
+			v.add_child(label(loc("Final sprint: %.2fs") % journey.sprint_result(), 21))
 		celebration_time = 0
 		var celebration := label("WELCOME HOME, CLOUDBERRY!", 26, Color("ba5a72"))
 		v.add_child(celebration)
