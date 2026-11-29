@@ -200,5 +200,11 @@ const TEXT = {
 	"Switchback town": "折返山城",
 	"Rain overpass": "雨中天桥",
 	"Summit traffic": "山顶车流",
-	"Sharp bend. Brake before entering.": "前方急弯，入弯前请刹车减速。"
+	"Sharp bend. Brake before entering.": "前方急弯，入弯前请刹车减速。",
+	"Loose masonry": "松动石墙",
+	"Falling courtyard": "落石庭院",
+	"Rampart shadows": "城墙阴影",
+	"Broken keep": "残破高堡",
+	"Holdfast ascent": "要塞攀登",
+	"Watch the shadow. Wait for the falling rock to clear.": "留意地面阴影，等落石消失后再通过。"
 }

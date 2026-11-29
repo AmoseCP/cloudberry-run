@@ -10,6 +10,7 @@ const Magnets = preload("res://scripts/chapters/magnets.gd")
 const Switches = preload("res://scripts/chapters/switches.gd")
 const Portals = preload("res://scripts/chapters/portals.gd")
 const Shields = preload("res://scripts/chapters/shields.gd")
+const Rocks = preload("res://scripts/chapters/rocks.gd")
 var game: Node
 var variant := 0
 var kind := 0
@@ -22,13 +23,15 @@ var beam_states: Array[int] = []
 var riding := false
 var ride_gate: Dictionary
 var ride_time := 0.0
+var shadows: Array[Sprite2D] = []
 var shield := 0.0
 var plates: Array[Dictionary] = []
 
 func build(index: int) -> void:
 	kind = index / 5
 	variant = index % 5
-	var route: Array = [Springs.ROUTES, Wind.ROUTES, Belts.ROUTES, Lifts.ROUTES, Beams.ROUTES, Moon.ROUTES, Magnets.ROUTES, Switches.ROUTES, Portals.ROUTES, Shields.ROUTES][kind][variant]
+	var routes := [Springs.ROUTES, Wind.ROUTES, Belts.ROUTES, Lifts.ROUTES, Beams.ROUTES, Moon.ROUTES, Magnets.ROUTES, Switches.ROUTES, Portals.ROUTES, Shields.ROUTES]
+	var route: Array = Rocks.ROUTES[variant] if kind == 13 else routes[kind][variant]
 	var last: Array = route.back()
 	var length: int = int(last[0]) + int(last[1]) + 22
 	game.level_width = length * 64
@@ -44,6 +47,17 @@ func build(index: int) -> void:
 		var sprite: Sprite2D = game.sprite("spring" if kind == 0 else ("bridge" if kind == 3 else "sign_right"), Vector2(launch_x, 580))
 		gates.append({"x": launch_x, "end": cursor * 64.0, "node": sprite})
 	add_ground(cursor, length, theme)
+	if kind == 13:
+		for gate in gates:
+			gate.node.texture = game.tex("Tiles", "rock")
+			gate.node.position.y = 270
+			var shadow := Sprite2D.new()
+			shadow.texture = game.tex("Tiles", "rock")
+			shadow.position = Vector2(gate.x, 598)
+			shadow.scale = Vector2(1.18, 0.23)
+			shadow.modulate = Color(0.14, 0.2, 0.27, 0.52)
+			add_child(shadow)
+			shadows.append(shadow)
 	if kind == 9:
 		for gate in gates:
 			gate.node.hide()
@@ -110,6 +124,9 @@ func update_route(dt: float) -> void:
 		return
 	if kind == 9:
 		update_shield(p, dt)
+		return
+	if kind == 13:
+		update_rocks(p)
 		return
 	for gate in gates:
 		if p.is_on_floor() and absf(p.position.x - gate.x) < 26 and p.position.y > 550:
@@ -296,3 +313,21 @@ func update_shield(p: CharacterBody2D, dt: float) -> void:
 	if shield > 0:
 		game.hint_label.text += "  %0.1fs" % shield
 	queue_redraw()
+
+func rock_phase(index: int) -> float:
+	return fposmod(track_time + index * (1.2 + variant * 0.14), 5.4 - variant * 0.19)
+
+func update_rocks(p: CharacterBody2D) -> void:
+	game.hint_label.text = game.loc("Watch the shadow. Wait for the falling rock to clear.")
+	for i in range(gates.size()):
+		var gate := gates[i]
+		var phase := rock_phase(i)
+		var y := 290.0
+		if phase >= 1.6:
+			y = 290 + pow(minf(1, (phase - 1.6) * 0.97), 2) * 297
+		gate.node.position.y = y
+		gate.node.visible = phase >= 1.6 and phase < 2.9
+		shadows[i].visible = phase >= 0.85 and phase < 2.92
+		if gate.node.visible and absf(p.position.x - gate.x) < 39 and absf(p.position.y - y) < 41:
+			game.hurt()
+			if game.mode != "playing": return

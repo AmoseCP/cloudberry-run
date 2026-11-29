@@ -20,6 +20,14 @@ func run() -> void:
 		for frame in range(4000):
 			await physics_frame
 			if game.mode != "playing": break
+			if game.journey.kind == 13:
+				var safe := true
+				for i in range(game.journey.gates.size()):
+					var delta: float = game.journey.gates[i].x - game.player.position.x
+					var phase: float = game.journey.rock_phase(i)
+					if delta > 46 and delta < 136 and phase >= 0.85 and phase < 2.92: safe = false
+				if safe: Input.action_press("right")
+				else: Input.action_release("right")
 			if game.journey.kind == 9:
 				Input.action_release("fly_up")
 				for gate in game.journey.gates:
