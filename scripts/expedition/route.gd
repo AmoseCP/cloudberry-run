@@ -82,6 +82,7 @@ func clear_room() -> void:
 	player.velocity = Vector2.ZERO
 	player.sprite.rotation = 0
 	player.sprite.flip_v = false
+	player.sprite.show()
 	active = false
 	section += 1
 	game.sound("magic")
@@ -94,6 +95,7 @@ func reset_after_respawn() -> void:
 		section = rooms.size() - 1
 	player.sprite.rotation = 0
 	player.sprite.flip_v = false
+	player.sprite.show()
 	queue_redraw()
 
 func complete() -> bool:

@@ -263,5 +263,11 @@ const TEXT = {
 	"Ebb tunnel": "退潮地道",
 	"Tide forks": "潮水岔路",
 	"Double-tide caves": "双潮洞窟",
-	"Rise with the tide to reach high gates. Use low tide for tunnels.": "涨潮时上浮过高门，退潮时走低处洞道。"
+	"Rise with the tide to reach high gates. Use low tide for tunnels.": "涨潮时上浮过高门，退潮时走低处洞道。",
+	"Glide school": "滑翔学校",
+	"Safe altitude": "安全高度",
+	"Low clouds": "低云走廊",
+	"Ridge currents": "山脊气流",
+	"Ridge voyage": "山脊远航",
+	"Glide through the rings. Tap jump to restart thrust.": "滑翔穿过圆环，按跳跃重新推升飞机。"
 }
