@@ -311,5 +311,11 @@ const TEXT = {
 	"Open the shortcut": "打开折返捷径",
 	"Hidden third stop": "隐藏第三站",
 	"Old town survey": "旧城巡游",
-	"Visit the map markers in any order. Jump at an arch for a shortcut.": "可任意顺序访问地图标记，在拱门前按跳跃使用捷径。"
+	"Visit the map markers in any order. Jump at an arch for a shortcut.": "可任意顺序访问地图标记，在拱门前按跳跃使用捷径。",
+	"Sun and rain": "晴雨对照",
+	"Rain catchment": "雨水洼地",
+	"Dry climbing": "晴日攀爬",
+	"Between squalls": "阵雨间隙",
+	"Storm roof": "风雨天台",
+	"Tap jump at the weather post. Match the next panel before crossing.": "在气象桩旁按跳跃切换晴雨，和下一块路牌一致再通过。"
 }
