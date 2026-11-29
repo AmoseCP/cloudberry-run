@@ -457,8 +457,8 @@ func toggle_language() -> void:
 
 func show_credits() -> void:
 	menu_back = show_title
-	var v := panel("Made for the joy of jumping", "Cloudberry Run  /  0.9.0")
-	v.add_child(label("Art & sound effects  ·  Kenney\nNew Platformer Pack 1.0  ·  CC0\n\nMusic  ·  Mopz\nPlatformer music / lsc_ingame  ·  CC0\n\nBuilt with Godot Engine  ·  MIT\nFull sources and licenses: assets/CREDITS.txt", 20))
+	var v := panel("Made for the joy of jumping", "Cloudberry Run  /  0.9.1")
+	v.add_child(label("Art & sound effects  ·  Kenney\nNew Platformer Pack 1.0  ·  CC0\n\nMusic  ·  Mopz\nPlatformer music / lsc_ingame  ·  CC0\n\nFull sources and licenses: assets/CREDITS.txt", 20))
 	var b := button("Back to the meadow", show_title)
 	v.add_child(b)
 	b.grab_focus()
