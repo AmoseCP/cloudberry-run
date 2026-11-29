@@ -4,6 +4,7 @@ const Springs = preload("res://scripts/chapters/springs.gd")
 const Wind = preload("res://scripts/chapters/wind.gd")
 const Belts = preload("res://scripts/chapters/belts.gd")
 const Lifts = preload("res://scripts/chapters/lifts.gd")
+const Beams = preload("res://scripts/chapters/beams.gd")
 var game: Node
 var variant := 0
 var kind := 0
@@ -12,6 +13,7 @@ var gems: Array[Vector2] = []
 var checkpoint_x := 0.0
 var checkpoint_passed := false
 var track_time := 0.0
+var beam_states: Array[int] = []
 var riding := false
 var ride_gate: Dictionary
 var ride_time := 0.0
@@ -19,7 +21,7 @@ var ride_time := 0.0
 func build(index: int) -> void:
 	kind = index / 5
 	variant = index % 5
-	var route: Array = [Springs.ROUTES, Wind.ROUTES, Belts.ROUTES, Lifts.ROUTES][kind][variant]
+	var route: Array = [Springs.ROUTES, Wind.ROUTES, Belts.ROUTES, Lifts.ROUTES, Beams.ROUTES][kind][variant]
 	var last: Array = route.back()
 	var length: int = int(last[0]) + int(last[1]) + 22
 	game.level_width = length * 64
@@ -67,6 +69,9 @@ func update_route(dt: float) -> void:
 	if kind == 3:
 		update_lifts(p, dt)
 		return
+	if kind == 4:
+		update_beams(p)
+		return
 	for gate in gates:
 		if p.is_on_floor() and absf(p.position.x - gate.x) < 26 and p.position.y > 550:
 			p.velocity.y = -825
@@ -92,6 +97,15 @@ func _draw() -> void:
 				var direction := belt_direction(i)
 				var start := Vector2(x + 25 + arrow * 45, 598)
 				draw_polyline(PackedVector2Array([start + Vector2(-7 * direction, -5), start, start + Vector2(-7 * direction, 5)]), Color("f9de93"), 3)
+		return
+	if kind == 4:
+		for i in range(gates.size()):
+			var gate := gates[i]
+			var color: Color = [Color("77cbb5"), Color("f7bb55"), Color("ee5573")][beam_phase(i)]
+			draw_rect(Rect2(gate.x - 17, 362, 34, 18), Color("344256"))
+			draw_circle(Vector2(gate.x, 370), 6, color)
+			if beam_phase(i) == 2:
+				draw_rect(Rect2(gate.x - 8, 380, 16, 228), color)
 		return
 	if kind != 1: return
 	for gate in gates:
@@ -142,3 +156,20 @@ func update_lifts(p: CharacterBody2D, dt: float) -> void:
 
 func reset_after_respawn() -> void:
 	riding = false
+
+func beam_phase(index: int) -> int:
+	var time := fposmod(track_time + index * (1.1 + variant * 0.12), 4.6)
+	if time < 1.85 - variant * 0.085: return 0
+	return 1 if time < 2.4 - variant * 0.085 else 2
+
+func update_beams(p: CharacterBody2D) -> void:
+	game.hint_label.text = game.loc("Wait for the beam to turn green before crossing.")
+	var states: Array[int] = []
+	for i in range(gates.size()):
+		var phase := beam_phase(i)
+		states.append(phase)
+		if phase == 2 and absf(p.position.x - gates[i].x) < 25 and p.position.y > 370:
+			game.hurt()
+	if states != beam_states:
+		beam_states = states
+		queue_redraw()

@@ -146,5 +146,11 @@ const TEXT = {
 	"Twin hoists": "双升降台",
 	"Sunken rail": "沉降轨道",
 	"Deep quarry": "深层采石场",
-	"Wait at the edge and ride the mine lift.": "在边缘等待矿井升降台，乘它跨过去。"
+	"Wait at the edge and ride the mine lift.": "在边缘等待矿井升降台，乘它跨过去。",
+	"Photon lab": "光子实验室",
+	"Mirror hall": "反射长廊",
+	"Amber warning": "黄光预警",
+	"Pulse grid": "脉冲网格",
+	"Reactor exit": "反应堆出口",
+	"Wait for the beam to turn green before crossing.": "等光束指示变绿再通过。"
 }
