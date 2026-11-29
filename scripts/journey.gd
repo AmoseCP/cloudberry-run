@@ -6,6 +6,7 @@ const Belts = preload("res://scripts/chapters/belts.gd")
 const Lifts = preload("res://scripts/chapters/lifts.gd")
 const Beams = preload("res://scripts/chapters/beams.gd")
 const Moon = preload("res://scripts/chapters/moon.gd")
+const Magnets = preload("res://scripts/chapters/magnets.gd")
 var game: Node
 var variant := 0
 var kind := 0
@@ -22,7 +23,7 @@ var ride_time := 0.0
 func build(index: int) -> void:
 	kind = index / 5
 	variant = index % 5
-	var route: Array = [Springs.ROUTES, Wind.ROUTES, Belts.ROUTES, Lifts.ROUTES, Beams.ROUTES, Moon.ROUTES][kind][variant]
+	var route: Array = [Springs.ROUTES, Wind.ROUTES, Belts.ROUTES, Lifts.ROUTES, Beams.ROUTES, Moon.ROUTES, Magnets.ROUTES][kind][variant]
 	var last: Array = route.back()
 	var length: int = int(last[0]) + int(last[1]) + 22
 	game.level_width = length * 64
@@ -76,6 +77,9 @@ func update_route(dt: float) -> void:
 	if kind == 5:
 		game.hint_label.text = game.loc("Low gravity allows long jumps. Brake before landing.")
 		return
+	if kind == 6:
+		update_magnets(p, dt)
+		return
 	for gate in gates:
 		if p.is_on_floor() and absf(p.position.x - gate.x) < 26 and p.position.y > 550:
 			p.velocity.y = -825
@@ -110,6 +114,12 @@ func _draw() -> void:
 			draw_circle(Vector2(gate.x, 370), 6, color)
 			if beam_phase(i) == 2:
 				draw_rect(Rect2(gate.x - 8, 380, 16, 228), color)
+		return
+	if kind == 6:
+		for gate in gates:
+			draw_rect(Rect2(gate.x - 53, 397, gate.end - gate.x + 154, 14), Color("7065a3"))
+			for x in range(int(gate.x - 45), int(gate.end + 83), 43):
+				draw_line(Vector2(x, 415), Vector2(x, 465), Color(0.48, 0.63, 0.92, 0.32), 5)
 		return
 	if kind != 1: return
 	for gate in gates:
@@ -177,3 +187,11 @@ func update_beams(p: CharacterBody2D) -> void:
 	if states != beam_states:
 		beam_states = states
 		queue_redraw()
+
+func update_magnets(p: CharacterBody2D, dt: float) -> void:
+	game.hint_label.text = game.loc("Hold up to attach to the magnetic rail. Release to drop.")
+	if not Input.is_action_pressed("fly_up"): return
+	for gate in gates:
+		if p.position.x < gate.x - 53 or p.position.x > gate.end + 94: continue
+		p.velocity.y = move_toward(p.velocity.y, clampf((462 - p.position.y) * 7, -325, 155), dt * 6300)
+		return

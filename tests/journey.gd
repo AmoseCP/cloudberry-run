@@ -19,6 +19,12 @@ func run() -> void:
 		for frame in range(4000):
 			await physics_frame
 			if game.mode != "playing": break
+			if game.journey.kind == 6:
+				var near_rail := false
+				for gate in game.journey.gates:
+					if game.player.position.x > gate.x - 52 and game.player.position.x < gate.end + 70: near_rail = true
+				if near_rail: Input.action_press("fly_up")
+				else: Input.action_release("fly_up")
 			if game.journey.kind == 4:
 				var safe := true
 				for i in range(game.journey.gates.size()):
@@ -36,6 +42,7 @@ func run() -> void:
 		Input.action_release("right")
 		Input.action_release("run")
 		Input.action_release("jump")
+		Input.action_release("fly_up")
 		var ok: bool = game.mode == "won" and game.journey.checkpoint_passed and game.gems_collected == 3 and game.lives == 3
 		print("JOURNEY ", level + 1, " ", "PASS" if ok else "FAIL", " x=", game.player.position.x, " gems=", game.gems_collected, " lives=", game.lives)
 		if not ok: failed += 1

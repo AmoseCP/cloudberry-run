@@ -158,5 +158,11 @@ const TEXT = {
 	"Signal ridge": "信号山脊",
 	"Long orbit": "远月轨道",
 	"Quiet outpost": "静默前哨",
-	"Low gravity allows long jumps. Brake before landing.": "低重力可以跳得更远，落地前注意减速。"
+	"Low gravity allows long jumps. Brake before landing.": "低重力可以跳得更远，落地前注意减速。",
+	"Magnet depot": "磁力仓站",
+	"Blue conductor": "蓝色导轨",
+	"Split rail": "分岔磁轨",
+	"Field station": "磁场车站",
+	"Last shuttle": "末班穿梭",
+	"Hold up to attach to the magnetic rail. Release to drop.": "按住上方向吸附到磁轨，松开即可落下。"
 }
