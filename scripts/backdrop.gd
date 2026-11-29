@@ -10,6 +10,9 @@ func _draw() -> void:
 	var sy := view.y / 720.0
 	draw_set_transform(Vector2.ZERO, 0, Vector2(sx, sy))
 	var theme_index: int = game.level_index if game.mode != "menu" else 0
+	if theme_index >= game.Levels.FIRST_CURVES and theme_index < game.Levels.FIRST_CURVES + 5:
+		draw_city(theme_index - game.Levels.FIRST_CURVES)
+		return
 	if theme_index >= game.Levels.FIRST_JOURNEY:
 		theme_index = (theme_index - game.Levels.FIRST_JOURNEY) % 8
 	if theme_index >= game.Levels.FIRST_CITY:

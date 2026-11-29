@@ -12,6 +12,8 @@ const INTERSECTIONS := [
 ]
 const PAINT := ["e68e56", "64b9b8", "eacc68", "bd8cac", "7099ce"]
 
+const Curves = preload("res://scripts/chapters/curves.gd")
+var turns: Array = []
 var game: Node
 var stage := 0
 var exit_x := 0.0
@@ -28,10 +30,11 @@ var car := Node2D.new()
 var blocked_signal := false
 var drawn_lights: Array[int] = []
 
-func build(index: int) -> void:
+func build(index: int, advanced := false) -> void:
 	stage = index
-	exit_x = DISTANCES[stage]
-	intersections = INTERSECTIONS[stage]
+	exit_x = Curves.DISTANCES[stage] if advanced else DISTANCES[stage]
+	intersections = Curves.LIGHTS[stage] if advanced else INTERSECTIONS[stage]
+	turns = Curves.TURNS[stage] if advanced else []
 	game.goal_x = exit_x + 430
 	game.level_width = game.goal_x + 450
 	game.platform(Rect2(0, 608, 11 * 64, 192), "stone", true)
@@ -91,6 +94,10 @@ func _draw() -> void:
 		for lamp in range(3):
 			var colors := [Color("fa6268"), Color("f6c24c"), Color("64db95")]
 			draw_circle(Vector2(x + 28, 308 + lamp * 20), 7, colors[lamp] if lamp == state else Color("58667a"))
+	for turn in turns:
+		draw_rect(Rect2(turn[0], 411, turn[1], 194), Color(0.91, 0.69, 0.37, 0.16))
+		for x in range(int(turn[0]) + 25, int(turn[0] + turn[1]), 58):
+			draw_line(Vector2(x, 418), Vector2(x + 24, 438), Color("edb975"), 4)
 	var checkpoint := checkpoint_x()
 	draw_line(Vector2(checkpoint, 414), Vector2(checkpoint, 606), Color(0.44, 0.8, 0.91, 0.58), 3)
 
@@ -160,7 +167,18 @@ func drive(dt: float) -> void:
 		else:
 			blocked_signal = false
 			if next_x >= stop_line(crossed): crossed += 1
-	p.position = Vector2(next_x, clampf(p.position.y + steering * 248 * dt, LANES[0], LANES[2]))
+	var lateral := steering * 248
+	for turn in turns:
+		if p.position.x >= turn[0] - 175 and p.position.x < turn[0] + turn[1]:
+			hint = "Sharp bend. Brake before entering."
+		if p.position.x >= turn[0] and p.position.x < turn[0] + turn[1] and speed > float(turn[2]):
+			lateral += turn[3] * minf(185, (speed - float(turn[2])) * 2.0)
+			var next_y := p.position.y + lateral * dt
+			if next_y < LANES[0] - 2 or next_y > LANES[2] + 2:
+				speed *= 0.51
+				game.hurt()
+				if game.mode != "playing": return
+	p.position = Vector2(next_x, clampf(p.position.y + lateral * dt, LANES[0], LANES[2]))
 	car.position = p.position
 	game.hint_label.text = game.loc(hint)
 	if not checkpoint_passed and p.position.x >= checkpoint_x():

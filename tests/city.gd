@@ -21,7 +21,7 @@ func steer(target: float, actual: float) -> void:
 func run() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
-	for level in range(game.Levels.FIRST_CITY, game.Levels.FIRST_JOURNEY):
+	for level in range(game.Levels.FIRST_CITY, game.Levels.FIRST_JOURNEY) + range(game.Levels.FIRST_CURVES, game.Levels.FIRST_CURVES + 5):
 		game.lives = 3
 		game.start_level(level)
 		var city = game.city
@@ -45,8 +45,19 @@ func run() -> void:
 					var delta: Vector2 = traffic.node.position - Vector2(x, lane)
 					if delta.x > -65 and delta.x < 210 and absf(delta.y) < 25:
 						lane = city.LANES[2] if lane == city.LANES[1] else city.LANES[0]
+			var brake := false
+			for turn in city.turns:
+				if x >= turn[0] - 95 and x <= turn[0] + turn[1] and city.speed > turn[2] - 18:
+					brake = true
+			if brake:
+				Input.action_release("right")
+				Input.action_press("left")
+			else:
+				Input.action_release("left")
+				Input.action_press("right")
 			steer(lane, game.player.position.y)
 		Input.action_release("right")
+		Input.action_release("left")
 		Input.action_release("fly_up")
 		Input.action_release("fly_down")
 		print("CITY ", level + 1, " boarded=", boarded, " arrived=", city.arrived, " gems=", game.gems_collected, " lives=", game.lives)

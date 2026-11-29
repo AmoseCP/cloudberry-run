@@ -403,6 +403,13 @@ func build_level(index: int) -> void:
 	journey = null
 	goal_x = 4540
 	level_width = 4800
+	if index >= Levels.FIRST_CURVES and index < Levels.FIRST_CURVES + 5:
+		city = City.new()
+		city.game = self
+		world.add_child(city)
+		city.build(index - Levels.FIRST_CURVES, true)
+		spawn_player()
+		return
 	if index >= Levels.FIRST_GUSTS and index < Levels.FIRST_GUSTS + 5:
 		flight = Flight.new()
 		flight.game = self

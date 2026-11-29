@@ -194,5 +194,11 @@ const TEXT = {
 	"Repair convoy": "维修航线",
 	"Shear ridge": "切变山脊",
 	"Last approach": "最后进近",
-	"Wind shear! Steer against the arrows.": "遭遇风切变，向箭头的反方向操纵。"
+	"Wind shear! Steer against the arrows.": "遭遇风切变，向箭头的反方向操纵。",
+	"Hill road": "山坡公路",
+	"Viaduct turn": "高架弯道",
+	"Switchback town": "折返山城",
+	"Rain overpass": "雨中天桥",
+	"Summit traffic": "山顶车流",
+	"Sharp bend. Brake before entering.": "前方急弯，入弯前请刹车减速。"
 }
