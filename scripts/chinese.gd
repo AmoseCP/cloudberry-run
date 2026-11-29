@@ -251,5 +251,11 @@ const TEXT = {
 	"Dry islands": "干地小岛",
 	"Mud shelves": "泥地踏板",
 	"Marsh crossing": "泥沼渡口",
-	"Hold jump to charge in mud, then release while moving right.": "在泥地按住跳跃蓄力，松开时向右跳。"
+	"Hold jump to charge in mud, then release while moving right.": "在泥地按住跳跃蓄力，松开时向右跳。",
+	"First breath": "第一口气",
+	"Bubble chain": "气泡链",
+	"Deep cache": "深水藏点",
+	"Air stations": "补气站",
+	"Deep circuit": "深海巡游",
+	"Swim through bubbles to refill air before surfacing at the right.": "穿过气泡补气，从右侧浮出水面。"
 }
