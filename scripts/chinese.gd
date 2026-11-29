@@ -170,5 +170,11 @@ const TEXT = {
 	"Memory pillars": "记忆石柱",
 	"Bell chambers": "鸣钟石室",
 	"Resonance vault": "共鸣宝库",
-	"Press up at the numbered switches in order.": "在编号开关旁按上方向，依次激活机关。"
+	"Press up at the numbered switches in order.": "在编号开关旁按上方向，依次激活机关。",
+	"Gate garden": "传门花园",
+	"Orchid pair": "双兰门",
+	"Far terrace": "遥远露台",
+	"Lavender arches": "薰衣草拱门",
+	"Midnight garden": "午夜花园",
+	"Stand in a colored arch and press up to teleport.": "站进彩色拱门，按上方向传送。"
 }

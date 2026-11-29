@@ -19,6 +19,10 @@ func run() -> void:
 		for frame in range(4000):
 			await physics_frame
 			if game.mode != "playing": break
+			if game.journey.kind == 8:
+				Input.action_release("fly_up")
+				for gate in game.journey.gates:
+					if absf(game.player.position.x - gate.x) < 28: Input.action_press("fly_up")
 			if game.journey.kind == 7:
 				Input.action_release("fly_up")
 				for plate in game.journey.plates:

@@ -8,6 +8,7 @@ const Beams = preload("res://scripts/chapters/beams.gd")
 const Moon = preload("res://scripts/chapters/moon.gd")
 const Magnets = preload("res://scripts/chapters/magnets.gd")
 const Switches = preload("res://scripts/chapters/switches.gd")
+const Portals = preload("res://scripts/chapters/portals.gd")
 var game: Node
 var variant := 0
 var kind := 0
@@ -25,7 +26,7 @@ var plates: Array[Dictionary] = []
 func build(index: int) -> void:
 	kind = index / 5
 	variant = index % 5
-	var route: Array = [Springs.ROUTES, Wind.ROUTES, Belts.ROUTES, Lifts.ROUTES, Beams.ROUTES, Moon.ROUTES, Magnets.ROUTES, Switches.ROUTES][kind][variant]
+	var route: Array = [Springs.ROUTES, Wind.ROUTES, Belts.ROUTES, Lifts.ROUTES, Beams.ROUTES, Moon.ROUTES, Magnets.ROUTES, Switches.ROUTES, Portals.ROUTES][kind][variant]
 	var last: Array = route.back()
 	var length: int = int(last[0]) + int(last[1]) + 22
 	game.level_width = length * 64
@@ -98,6 +99,9 @@ func update_route(dt: float) -> void:
 	if kind == 7:
 		update_switches(p)
 		return
+	if kind == 8:
+		update_portals(p)
+		return
 	for gate in gates:
 		if p.is_on_floor() and absf(p.position.x - gate.x) < 26 and p.position.y > 550:
 			p.velocity.y = -825
@@ -143,6 +147,15 @@ func _draw() -> void:
 		for gate in gates:
 			if gate.progress < gate.plate_count:
 				draw_rect(Rect2(gate.x - 9, 358, 18, 250), Color("8e6caa"))
+		return
+	if kind == 8:
+		for i in range(gates.size()):
+			var gate := gates[i]
+			var paint: Color = [Color("9d72d2"), Color("53aab3"), Color("d890a7")][i % 3]
+			for x in [gate.x, gate.end + 40]:
+				draw_arc(Vector2(x, 568), 32, PI, TAU, 24, paint, 8, true)
+				draw_line(Vector2(x - 32, 568), Vector2(x - 32, 603), paint, 8, true)
+				draw_line(Vector2(x + 32, 568), Vector2(x + 32, 603), paint, 8, true)
 		return
 	if kind != 1: return
 	for gate in gates:
@@ -234,3 +247,18 @@ func update_switches(p: CharacterBody2D) -> void:
 		if gate.progress < gate.plate_count and absf(p.position.x - gate.x) < 28:
 			p.position.x = minf(p.position.x, gate.x - 23)
 			p.velocity.x = 0
+
+func update_portals(p: CharacterBody2D) -> void:
+	game.hint_label.text = game.loc("Stand in a colored arch and press up to teleport.")
+	if not p.is_on_floor() or not Input.is_action_just_pressed("fly_up"): return
+	for gate in gates:
+		if absf(p.position.x - gate.x) >= 37: continue
+		burst_portal(p.position)
+		p.position = Vector2(gate.end + 40, 582)
+		p.velocity.y = 0
+		burst_portal(p.position)
+		game.sound("magic")
+		return
+
+func burst_portal(at: Vector2) -> void:
+	game.burst(at, Color("bdbdf0"))
