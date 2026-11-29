@@ -329,5 +329,11 @@ const TEXT = {
 	"Two pressure plates": "双人压板",
 	"Parallel roofs": "并行屋顶",
 	"Rooftop partners": "屋顶伙伴",
-	"Jump toggles robot follow. Press up at the vent, then stand on your plate.": "按跳跃切换机器人跟随，在通风口按上方向派出它，再去踩自己的压板。"
+	"Jump toggles robot follow. Press up at the vent, then stand on your plate.": "按跳跃切换机器人跟随，在通风口按上方向派出它，再去踩自己的压板。",
+	"Carry the parcel": "步行交货",
+	"Car to plane": "汽车转飞机",
+	"Water to shore": "登陆交接",
+	"Three-stage relay": "三段接力",
+	"Night freight": "夜间运输站",
+	"Jump to load or hand over the parcel. Steer around the barriers.": "按跳跃装货或交接，驾驶时绕开障碍。"
 }
