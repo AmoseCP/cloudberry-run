@@ -7,6 +7,7 @@ const Lifts = preload("res://scripts/chapters/lifts.gd")
 const Beams = preload("res://scripts/chapters/beams.gd")
 const Moon = preload("res://scripts/chapters/moon.gd")
 const Magnets = preload("res://scripts/chapters/magnets.gd")
+const Switches = preload("res://scripts/chapters/switches.gd")
 var game: Node
 var variant := 0
 var kind := 0
@@ -19,11 +20,12 @@ var beam_states: Array[int] = []
 var riding := false
 var ride_gate: Dictionary
 var ride_time := 0.0
+var plates: Array[Dictionary] = []
 
 func build(index: int) -> void:
 	kind = index / 5
 	variant = index % 5
-	var route: Array = [Springs.ROUTES, Wind.ROUTES, Belts.ROUTES, Lifts.ROUTES, Beams.ROUTES, Moon.ROUTES, Magnets.ROUTES][kind][variant]
+	var route: Array = [Springs.ROUTES, Wind.ROUTES, Belts.ROUTES, Lifts.ROUTES, Beams.ROUTES, Moon.ROUTES, Magnets.ROUTES, Switches.ROUTES][kind][variant]
 	var last: Array = route.back()
 	var length: int = int(last[0]) + int(last[1]) + 22
 	game.level_width = length * 64
@@ -39,6 +41,19 @@ func build(index: int) -> void:
 		var sprite: Sprite2D = game.sprite("spring" if kind == 0 else ("bridge" if kind == 3 else "sign_right"), Vector2(launch_x, 580))
 		gates.append({"x": launch_x, "end": cursor * 64.0, "node": sprite})
 	add_ground(cursor, length, theme)
+	if kind == 7:
+		for gate in gates:
+			gate.node.hide()
+			gate.progress = 0
+			var count := 2 if variant < 2 else 3
+			gate.plate_count = count
+			for step in range(count):
+				var pos := Vector2(gate.x - 340 + 104 * step, 565)
+				var mark: Label = game.label(str(step + 1), 24, Color("443556"))
+				mark.position = pos - Vector2(8, 38)
+				add_child(mark)
+				var plate: Sprite2D = game.sprite("gem_blue", pos)
+				plates.append({"node": plate, "x": pos.x, "gate": gate, "step": step})
 	var mid: Array = route[route.size() / 2]
 	checkpoint_x = (int(mid[0]) + int(mid[1]) + 3) * 64
 	game.sprite("flag_blue_a", Vector2(checkpoint_x, 547), "Tiles", Vector2(96, 96))
@@ -80,6 +95,9 @@ func update_route(dt: float) -> void:
 	if kind == 6:
 		update_magnets(p, dt)
 		return
+	if kind == 7:
+		update_switches(p)
+		return
 	for gate in gates:
 		if p.is_on_floor() and absf(p.position.x - gate.x) < 26 and p.position.y > 550:
 			p.velocity.y = -825
@@ -120,6 +138,11 @@ func _draw() -> void:
 			draw_rect(Rect2(gate.x - 53, 397, gate.end - gate.x + 154, 14), Color("7065a3"))
 			for x in range(int(gate.x - 45), int(gate.end + 83), 43):
 				draw_line(Vector2(x, 415), Vector2(x, 465), Color(0.48, 0.63, 0.92, 0.32), 5)
+		return
+	if kind == 7:
+		for gate in gates:
+			if gate.progress < gate.plate_count:
+				draw_rect(Rect2(gate.x - 9, 358, 18, 250), Color("8e6caa"))
 		return
 	if kind != 1: return
 	for gate in gates:
@@ -195,3 +218,19 @@ func update_magnets(p: CharacterBody2D, dt: float) -> void:
 		if p.position.x < gate.x - 53 or p.position.x > gate.end + 94: continue
 		p.velocity.y = move_toward(p.velocity.y, clampf((462 - p.position.y) * 7, -325, 155), dt * 6300)
 		return
+
+func update_switches(p: CharacterBody2D) -> void:
+	game.hint_label.text = game.loc("Press up at the numbered switches in order.")
+	if Input.is_action_just_pressed("fly_up"):
+		for plate in plates:
+			if absf(p.position.x - plate.x) > 39 or p.position.y < 513: continue
+			if plate.step == plate.gate.progress:
+				plate.gate.progress += 1
+				plate.node.modulate = Color("c5e88e")
+				game.sound("magic")
+				queue_redraw()
+			break
+	for gate in gates:
+		if gate.progress < gate.plate_count and absf(p.position.x - gate.x) < 28:
+			p.position.x = minf(p.position.x, gate.x - 23)
+			p.velocity.x = 0

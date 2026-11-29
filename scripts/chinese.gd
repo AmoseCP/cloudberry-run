@@ -164,5 +164,11 @@ const TEXT = {
 	"Split rail": "分岔磁轨",
 	"Field station": "磁场车站",
 	"Last shuttle": "末班穿梭",
-	"Hold up to attach to the magnetic rail. Release to drop.": "按住上方向吸附到磁轨，松开即可落下。"
+	"Hold up to attach to the magnetic rail. Release to drop.": "按住上方向吸附到磁轨，松开即可落下。",
+	"Echo vestibule": "回声前庭",
+	"Numbered hall": "编号长廊",
+	"Memory pillars": "记忆石柱",
+	"Bell chambers": "鸣钟石室",
+	"Resonance vault": "共鸣宝库",
+	"Press up at the numbered switches in order.": "在编号开关旁按上方向，依次激活机关。"
 }
