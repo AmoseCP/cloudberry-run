@@ -305,5 +305,11 @@ const TEXT = {
 	"Recover and rebuild": "回收再搭",
 	"River workshop": "过河工坊",
 	"Broken crossing": "断桥修复",
-	"Jump places a block at the next anchor. Down recovers the last block.": "按跳跃在下一个锚点放积木，按下方向回收上一块。"
+	"Jump places a block at the next anchor. Down recovers the last block.": "按跳跃在下一个锚点放积木，按下方向回收上一块。",
+	"Two trail map": "双路线地图",
+	"Choose a route": "任选首站",
+	"Open the shortcut": "打开折返捷径",
+	"Hidden third stop": "隐藏第三站",
+	"Old town survey": "旧城巡游",
+	"Visit the map markers in any order. Jump at an arch for a shortcut.": "可任意顺序访问地图标记，在拱门前按跳跃使用捷径。"
 }
