@@ -1,6 +1,7 @@
 extends Node2D
 
 const Springs = preload("res://scripts/chapters/springs.gd")
+const Wind = preload("res://scripts/chapters/wind.gd")
 var game: Node
 var variant := 0
 var kind := 0
@@ -14,7 +15,7 @@ var gravity_scale := 1.0
 func build(index: int) -> void:
 	kind = index / 5
 	variant = index % 5
-	var route: Array = Springs.ROUTES[variant]
+	var route: Array = (Wind.ROUTES if kind == 1 else Springs.ROUTES)[variant]
 	var last: Array = route.back()
 	var length: int = int(last[0]) + int(last[1]) + 22
 	game.level_width = length * 64
@@ -27,7 +28,7 @@ func build(index: int) -> void:
 		add_ground(cursor, tile, theme)
 		cursor = tile + width
 		var launch_x: float = tile * 64 - 37
-		var sprite: Sprite2D = game.sprite("spring", Vector2(launch_x, 580))
+		var sprite: Sprite2D = game.sprite("spring" if kind == 0 else "sign_right", Vector2(launch_x, 580))
 		gates.append({"x": launch_x, "end": cursor * 64.0, "node": sprite})
 	add_ground(cursor, length, theme)
 	var mid: Array = route[route.size() / 2]
@@ -51,6 +52,9 @@ func update_route(_dt: float) -> void:
 		game.checkpoint_active = true
 		game.checkpoint = Vector2(checkpoint_x, 520)
 		game.sound("magic")
+	if kind == 1:
+		update_wind(p, _dt)
+		return
 	for gate in gates:
 		if p.is_on_floor() and absf(p.position.x - gate.x) < 26 and p.position.y > 550:
 			p.velocity.y = -825
@@ -58,3 +62,21 @@ func update_route(_dt: float) -> void:
 			game.sound("jump")
 			break
 	game.hint_label.text = game.loc("Run over the springs to cross wide gaps.")
+
+func update_wind(p: CharacterBody2D, dt: float) -> void:
+	game.hint_label.text = game.loc("Hold jump in the rising wind to glide across.")
+	for gate in gates:
+		if p.position.x < gate.x - 45 or p.position.x > gate.end + 25: continue
+		if Input.is_action_pressed("jump"):
+			p.velocity.y = move_toward(p.velocity.y, -105 if p.position.y > 480 else 65, dt * 4200)
+		return
+
+func _draw() -> void:
+	if kind != 1: return
+	for gate in gates:
+		var x: float = gate.x - 45
+		draw_rect(Rect2(x, 320, gate.end + 25 - x, 288), Color(0.43, 0.83, 0.94, 0.20))
+		while x + 28 < gate.end:
+			for y in [394, 460, 530, 585]:
+				draw_polyline(PackedVector2Array([Vector2(x + 18, y + 8), Vector2(x + 28, y), Vector2(x + 38, y + 8)]), Color("69aab7"), 3, true)
+			x += 62

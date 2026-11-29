@@ -128,5 +128,11 @@ const TEXT = {
 	"Copper springs": "铜制弹簧",
 	"Bouncing bluffs": "弹跳断崖",
 	"Split gorge": "双岔峡谷",
-	"Highland relay": "高地接力"
+	"Highland relay": "高地接力",
+	"Breeze basin": "微风盆地",
+	"Kite ridge": "风筝岭",
+	"Updraft orchard": "升风果园",
+	"Twin windmills": "双风车",
+	"Gale viaduct": "疾风高架",
+	"Hold jump in the rising wind to glide across.": "在上升气流中按住跳跃，滑翔过谷。"
 }

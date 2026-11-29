@@ -16,8 +16,15 @@ func run() -> void:
 		for frame in range(4000):
 			await physics_frame
 			if game.mode != "playing": break
+			if game.journey.kind == 1:
+				var near_wind := false
+				for gate in game.journey.gates:
+					if game.player.position.x > gate.x - 34 and game.player.position.x < gate.end: near_wind = true
+				if near_wind: Input.action_press("jump")
+				else: Input.action_release("jump")
 		Input.action_release("right")
 		Input.action_release("run")
+		Input.action_release("jump")
 		var ok: bool = game.mode == "won" and game.journey.checkpoint_passed and game.gems_collected == 3 and game.lives == 3
 		print("JOURNEY ", level + 1, " ", "PASS" if ok else "FAIL", " x=", game.player.position.x, " gems=", game.gems_collected, " lives=", game.lives)
 		if not ok: failed += 1
