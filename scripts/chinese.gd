@@ -299,5 +299,11 @@ const TEXT = {
 	"Lamp landing": "放灯跳台",
 	"Dark cache": "暗处藏宝",
 	"Lighthouse": "点亮灯塔",
-	"Tap jump to pick up the lamp, then set it on the pedestal.": "按跳跃拿起灯，再把灯放到石座上。"
+	"Tap jump to pick up the lamp, then set it on the pedestal.": "按跳跃拿起灯，再把灯放到石座上。",
+	"Bridge patch": "补桥一格",
+	"Block stairs": "积木阶梯",
+	"Recover and rebuild": "回收再搭",
+	"River workshop": "过河工坊",
+	"Broken crossing": "断桥修复",
+	"Jump places a block at the next anchor. Down recovers the last block.": "按跳跃在下一个锚点放积木，按下方向回收上一块。"
 }
