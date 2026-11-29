@@ -281,5 +281,11 @@ const TEXT = {
 	"Wet asphalt": "湿滑路面",
 	"Hill lights": "坡顶信号灯",
 	"Rainy hilltown": "雨夜山城",
-	"Up shifts gears. Use low gear uphill and brake on wet roads.": "按上方向换挡。上坡用低挡，湿路提前刹车。"
+	"Up shifts gears. Use low gear uphill and brake on wet roads.": "按上方向换挡。上坡用低挡，湿路提前刹车。",
+	"First relay": "第一段送电",
+	"Twin circuit": "双段回路",
+	"Wiring shortcut": "接线捷径",
+	"Before blackout": "断电之前",
+	"Street lights": "点亮整条街",
+	"Tap up at each relay in order before the power runs out.": "在断电前按顺序靠近继电器，按上方向接通。"
 }
