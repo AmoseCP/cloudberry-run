@@ -1,0 +1,30 @@
+extends SceneTree
+
+var failed := 0
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func run() -> void:
+	var game = load("res://main.tscn").instantiate()
+	root.add_child(game)
+	for level in range(game.Levels.FIRST_JOURNEY, game.LEVEL_NAMES.size()):
+		game.lives = 3
+		game.start_level(level)
+		Input.action_press("right")
+		Input.action_press("run")
+		for frame in range(4000):
+			await physics_frame
+			if game.mode != "playing": break
+		Input.action_release("right")
+		Input.action_release("run")
+		var ok: bool = game.mode == "won" and game.journey.checkpoint_passed and game.gems_collected == 3 and game.lives == 3
+		print("JOURNEY ", level + 1, " ", "PASS" if ok else "FAIL", " x=", game.player.position.x, " gems=", game.gems_collected, " lives=", game.lives)
+		if not ok: failed += 1
+	DirAccess.remove_absolute(game.save_path)
+	for node in game.get_children():
+		if node is AudioStreamPlayer: node.stop()
+	await create_timer(0.2).timeout
+	game.queue_free()
+	await process_frame
+	quit(1 if failed else 0)

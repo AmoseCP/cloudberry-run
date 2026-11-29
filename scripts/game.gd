@@ -27,6 +27,8 @@ var course
 var flight
 var dive
 var city
+var journey
+const Journey = preload("res://scripts/journey.gd")
 const City = preload("res://scripts/city.gd")
 const Dive = preload("res://scripts/dive.gd")
 const Flight = preload("res://scripts/flight.gd")
@@ -149,8 +151,8 @@ func load_progress() -> void:
 		lives = clampi(int(cfg.get_value("game", "lives", 3)), 0, 3)
 		banked_trails = cfg.get_value("game", "banked_trails", {})
 		var schema := int(cfg.get_value("game", "schema", 1))
-		if schema < 6 and completed:
-			unlocked = maxi(unlocked, int({1: 3, 2: 8, 3: 13, 4: 18, 5: 23}.get(schema, 3)))
+		if schema < 7 and completed:
+			unlocked = maxi(unlocked, int({1: 3, 2: 8, 3: 13, 4: 18, 5: 23, 6: 28}.get(schema, 3)))
 			completed = false
 		var stored_gems = cfg.get_value("game", "best_gems", {})
 		best_gems = stored_gems if stored_gems is Dictionary else {}
@@ -165,7 +167,7 @@ func load_progress() -> void:
 func save_progress() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("ui", "language", language)
-	cfg.set_value("game", "schema", 6)
+	cfg.set_value("game", "schema", 7)
 	cfg.set_value("game", "total_coins", total_coins)
 	cfg.set_value("game", "total_gems", total_gems)
 	cfg.set_value("game", "banked_trails", banked_trails)
@@ -261,7 +263,7 @@ func show_title() -> void:
 	margin.add_child(column)
 	column.add_child(label("A LITTLE ADVENTURE, A BIG BLUE SKY", 18, Color("426e64")))
 	column.add_child(label("Cloudberry\nRun", 60))
-	column.add_child(label("Twenty-eight trails. A pocketful of sunshine.", 24))
+	column.add_child(label(loc("%d trails to explore.") % LEVEL_NAMES.size(), 24))
 	var gap := Control.new()
 	gap.custom_minimum_size.y = 10
 	column.add_child(gap)
@@ -398,8 +400,16 @@ func build_level(index: int) -> void:
 	flight = null
 	dive = null
 	city = null
+	journey = null
 	goal_x = 4540
 	level_width = 4800
+	if index >= Levels.FIRST_JOURNEY:
+		journey = Journey.new()
+		journey.game = self
+		world.add_child(journey)
+		journey.build(index - Levels.FIRST_JOURNEY)
+		spawn_player()
+		return
 	if index >= Levels.FIRST_CITY:
 		city = City.new()
 		city.game = self
@@ -617,7 +627,7 @@ func finish_level() -> void:
 	if level_index == LEVEL_NAMES.size() - 1:
 		var total := 0
 		for value in best_gems.values(): total += int(value)
-		v.add_child(label(loc("ALL 28 TRAILS COMPLETE  /  Collection: %d / 84 gems") % total, 21))
+		v.add_child(label(loc("ALL %d TRAILS COMPLETE  /  Collection: %d / %d gems") % [LEVEL_NAMES.size(), total, LEVEL_NAMES.size() * 3], 21))
 		celebration_time = 0
 		var celebration := label("WELCOME HOME, CLOUDBERRY!", 26, Color("ba5a72"))
 		v.add_child(celebration)
@@ -676,7 +686,8 @@ func _physics_process(dt: float) -> void:
 	if city != null:
 		city.drive(dt)
 		if mode != "playing": return
-	if elapsed > 12 and course == null and flight == null and dive == null and city == null:
+	if journey != null: journey.update_route(dt)
+	if elapsed > 12 and course == null and flight == null and dive == null and city == null and journey == null:
 		hint_label.text = loc("Find the green flag  →      Esc / Start: pause") + (loc("     • Checkpoint saved") if checkpoint_active else "")
 	for item in pickups:
 		if item.taken: continue
@@ -709,7 +720,7 @@ func _physics_process(dt: float) -> void:
 		if mode != "playing": return
 	for mover in movers:
 		mover.node.position = mover.origin + Vector2(sin(clock * 1.5) * 65, 0)
-	if course == null and flight == null and dive == null and city == null and not checkpoint_active and absf(player.position.x - 2688) < 48 and player.position.y > 450:
+	if course == null and flight == null and dive == null and city == null and journey == null and not checkpoint_active and absf(player.position.x - 2688) < 48 and player.position.y > 450:
 		checkpoint_active = true
 		checkpoint = Vector2(2688, 520)
 		checkpoint_sprite.texture = tex("Tiles", "flag_green_a")

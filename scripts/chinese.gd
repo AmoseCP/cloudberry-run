@@ -120,5 +120,13 @@ const TEXT = {
 	"Right accelerates, left brakes. Up and down change lanes.": "向右加速，向左刹车，上下切换车道。",
 	"Red light: stop before the line.": "红灯，请在停止线前停车。",
 	"Amber light: brake.": "黄灯，请减速。",
-	"Green light: go.": "绿灯，可以通行。"
+	"Green light: go.": "绿灯，可以通行。",
+	"%d trails to explore.": "探索 %d 个关卡。",
+	"ALL %d TRAILS COMPLETE  /  Collection: %d / %d gems": "全部 %d 关完成  /  已收集 %d / %d 颗宝石",
+	"Run over the springs to cross wide gaps.": "跑过弹簧，跳过宽阔的峡谷。",
+	"Spring meadow": "弹簧草甸",
+	"Copper springs": "铜制弹簧",
+	"Bouncing bluffs": "弹跳断崖",
+	"Split gorge": "双岔峡谷",
+	"Highland relay": "高地接力"
 }

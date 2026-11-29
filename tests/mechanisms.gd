@@ -62,7 +62,6 @@ func run() -> void:
 	await frames(2)
 	check(game.course.gate_open, "Collected key opens gate")
 	game.start_level(game.LEVEL_NAMES.size() - 1)
-	game.city.arrived = true
 	game.player.position = Vector2(game.goal_x + 8, 570)
 	await frames(3)
 	check(game.mode == "won" and game.completed, "Final trail shows campaign completion")

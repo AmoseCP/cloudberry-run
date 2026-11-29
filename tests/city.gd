@@ -21,7 +21,7 @@ func steer(target: float, actual: float) -> void:
 func run() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
-	for level in range(game.Levels.FIRST_CITY, game.LEVEL_NAMES.size()):
+	for level in range(game.Levels.FIRST_CITY, game.Levels.FIRST_JOURNEY):
 		game.lives = 3
 		game.start_level(level)
 		var city = game.city
