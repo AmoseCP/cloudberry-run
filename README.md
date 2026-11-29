@@ -6,13 +6,13 @@
 
 ## 下载与启动
 
-下方链接指向已发布的 v0.7.1。v0.8.0 可在本地构建。
+下方链接指向 v0.8.0 平台构建。
 
 | 平台 | 运行方法 |
 |---|---|
-| [Windows PC / Windows 掌机](https://github.com/AmoseCP/cloudberry-run/releases/download/v0.7.1/CloudberryRun-Windows.zip) | 解压并运行 `CloudberryRun.exe`。掌机切到手柄模式，用十字键选择、A 确认、B 返回。 |
-| [macOS](https://github.com/AmoseCP/cloudberry-run/releases/download/v0.7.1/CloudberryRun-macOS.zip) | 解压并打开应用。支持 Apple Silicon 和 Intel，采用本地签名，未经过 Apple 公证。 |
-| [浏览器版](https://github.com/AmoseCP/cloudberry-run/releases/download/v0.7.1/CloudberryRun-Web.zip) | 解压，在含 `index.html` 的目录运行 `python3 -m http.server 8765 --bind 127.0.0.1`，用浏览器打开 `http://127.0.0.1:8765/`。 |
+| [Windows PC / Windows 掌机](https://github.com/AmoseCP/cloudberry-run/releases/download/v0.8.0/CloudberryRun-Windows.zip) | 解压并运行 `CloudberryRun.exe`。掌机切到手柄模式，用十字键选择、A 确认、B 返回。 |
+| [macOS](https://github.com/AmoseCP/cloudberry-run/releases/download/v0.8.0/CloudberryRun-macOS.zip) | 解压并打开应用。支持 Apple Silicon 和 Intel，采用本地签名，未经过 Apple 公证。 |
+| [浏览器版](https://github.com/AmoseCP/cloudberry-run/releases/download/v0.8.0/CloudberryRun-Web.zip) | 解压，在含 `index.html` 的目录运行 `python3 -m http.server 8765 --bind 127.0.0.1`，用浏览器打开 `http://127.0.0.1:8765/`。 |
 
 - Steam Deck：使用 Windows 包，在桌面模式将 EXE 添加为非 Steam 游戏，设置兼容工具 Proton，再从游戏模式启动。当前没有 Linux 原生包，Proton 和实际手柄设备尚未实测。
 
