@@ -575,6 +575,7 @@ func respawn() -> void:
 	if flight != null: flight.reset_after_respawn()
 	if dive != null: dive.reset_after_respawn()
 	if city != null: city.reset_after_respawn()
+	if journey != null: journey.reset_after_respawn()
 
 func hurt(fall := false) -> void:
 	if (player.invincible > 0 or red_time > 0) and not fall: return

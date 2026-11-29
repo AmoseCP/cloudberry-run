@@ -3,6 +3,7 @@ extends Node2D
 const Springs = preload("res://scripts/chapters/springs.gd")
 const Wind = preload("res://scripts/chapters/wind.gd")
 const Belts = preload("res://scripts/chapters/belts.gd")
+const Lifts = preload("res://scripts/chapters/lifts.gd")
 var game: Node
 var variant := 0
 var kind := 0
@@ -11,11 +12,14 @@ var gems: Array[Vector2] = []
 var checkpoint_x := 0.0
 var checkpoint_passed := false
 var track_time := 0.0
+var riding := false
+var ride_gate: Dictionary
+var ride_time := 0.0
 
 func build(index: int) -> void:
 	kind = index / 5
 	variant = index % 5
-	var route: Array = [Springs.ROUTES, Wind.ROUTES, Belts.ROUTES][kind][variant]
+	var route: Array = [Springs.ROUTES, Wind.ROUTES, Belts.ROUTES, Lifts.ROUTES][kind][variant]
 	var last: Array = route.back()
 	var length: int = int(last[0]) + int(last[1]) + 22
 	game.level_width = length * 64
@@ -28,7 +32,7 @@ func build(index: int) -> void:
 		add_ground(cursor, tile, theme)
 		cursor = tile + width
 		var launch_x: float = tile * 64 - 37
-		var sprite: Sprite2D = game.sprite("spring" if kind == 0 else "sign_right", Vector2(launch_x, 580))
+		var sprite: Sprite2D = game.sprite("spring" if kind == 0 else ("bridge" if kind == 3 else "sign_right"), Vector2(launch_x, 580))
 		gates.append({"x": launch_x, "end": cursor * 64.0, "node": sprite})
 	add_ground(cursor, length, theme)
 	var mid: Array = route[route.size() / 2]
@@ -59,6 +63,9 @@ func update_route(dt: float) -> void:
 		return
 	if kind == 2:
 		update_belts(p, dt)
+		return
+	if kind == 3:
+		update_lifts(p, dt)
 		return
 	for gate in gates:
 		if p.is_on_floor() and absf(p.position.x - gate.x) < 26 and p.position.y > 550:
@@ -106,3 +113,32 @@ func update_belts(p: CharacterBody2D, dt: float) -> void:
 		if p.position.x > gate.x - 285 and p.position.x < gate.x + 20:
 			p.position.x += dt * belt_direction(i) * (72 + variant * 12)
 			return
+
+func update_lifts(p: CharacterBody2D, dt: float) -> void:
+	game.hint_label.text = game.loc("Wait at the edge and ride the mine lift.")
+	if riding:
+		ride_time += dt
+		var t := minf(ride_time / (2.35 - variant * 0.13), 1)
+		var pos := Vector2(lerpf(ride_gate.x, ride_gate.end + 28, t), 583 - sin(t * PI) * (116 + variant * 25))
+		p.position = pos
+		ride_gate.node.position = pos + Vector2(0, 19)
+		if t == 1:
+			p.velocity = Vector2.ZERO
+			riding = false
+		return
+	for i in range(gates.size()):
+		var gate := gates[i]
+		var ready_for_lift := fposmod(track_time + i, 3.2) < 1.45
+		gate.node.position = Vector2(gate.x, 602 if ready_for_lift else 536)
+		if not p.is_on_floor() or absf(p.position.x - gate.x) > 37: continue
+		if not ready_for_lift:
+			p.position.x = minf(p.position.x, gate.x - 6)
+			continue
+		riding = true
+		ride_gate = gate
+		ride_time = 0
+		game.sound("select")
+		break
+
+func reset_after_respawn() -> void:
+	riding = false

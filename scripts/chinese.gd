@@ -140,5 +140,11 @@ const TEXT = {
 	"Reverse rollers": "反向滚轮",
 	"Cargo catwalk": "货运栈道",
 	"Freight terminal": "货运总站",
-	"Conveyors push both ways. Jump at the edge.": "传送带有正反两个方向，在边缘起跳。"
+	"Conveyors push both ways. Jump at the edge.": "传送带有正反两个方向，在边缘起跳。",
+	"Mine entrance": "矿道入口",
+	"Ore shaft": "矿石竖井",
+	"Twin hoists": "双升降台",
+	"Sunken rail": "沉降轨道",
+	"Deep quarry": "深层采石场",
+	"Wait at the edge and ride the mine lift.": "在边缘等待矿井升降台，乘它跨过去。"
 }

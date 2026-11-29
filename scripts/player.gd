@@ -40,6 +40,7 @@ func _physics_process(dt: float) -> void:
 	sprite.modulate = Color(1, 0.29, 0.33) if game.red_time > 0 else Color.WHITE
 	invincible = maxf(0, invincible - dt)
 	sprite.modulate.a = 0.4 if invincible > 0 and int(anim * 16) % 2 == 0 else 1.0
+	if game.journey != null and game.journey.riding: return
 	if (game.flight != null and game.flight.mounted) or (game.dive != null and game.dive.swimming) or (game.city != null and game.city.driving): return
 	coyote = 0.12 if is_on_floor() else maxf(0, coyote - dt)
 	buffered = maxf(0, buffered - dt)
