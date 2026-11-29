@@ -275,5 +275,11 @@ const TEXT = {
 	"Moving receiver": "移动接收车",
 	"Ordered cargo": "有序货运",
 	"Evening flight": "暮色航班",
-	"Line up with each cargo ring and tap jump to drop the parcel.": "对准当前投递环，按跳跃键放下包裹。"
+	"Line up with each cargo ring and tap jump to drop the parcel.": "对准当前投递环，按跳跃键放下包裹。",
+	"Gear practice": "换挡练习",
+	"Low gear hill": "低挡爬坡",
+	"Wet asphalt": "湿滑路面",
+	"Hill lights": "坡顶信号灯",
+	"Rainy hilltown": "雨夜山城",
+	"Up shifts gears. Use low gear uphill and brake on wet roads.": "按上方向换挡。上坡用低挡，湿路提前刹车。"
 }
