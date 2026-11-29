@@ -188,5 +188,11 @@ const TEXT = {
 	"Sinking ice": "沉冰河口",
 	"Counterflow bend": "逆流弯道",
 	"Frozen estuary": "冰封入海口",
-	"Swim against the rising or sinking current.": "水流会上涌或下沉，反向游动控制深度。"
+	"Swim against the rising or sinking current.": "水流会上涌或下沉，反向游动控制深度。",
+	"Crosswind runway": "侧风跑道",
+	"Spiral cloud": "旋云带",
+	"Repair convoy": "维修航线",
+	"Shear ridge": "切变山脊",
+	"Last approach": "最后进近",
+	"Wind shear! Steer against the arrows.": "遭遇风切变，向箭头的反方向操纵。"
 }

@@ -12,6 +12,9 @@ const LAUNCH_X := 650.0
 const TOP := 96.0
 const BOTTOM := 546.0
 
+const Gusts = preload("res://scripts/chapters/gusts.gd")
+var shear: Array[Vector3] = []
+var repair: Sprite2D
 var game: Node
 var stage := 0
 var gates: Array
@@ -24,9 +27,9 @@ var landing_x := 0.0
 var course_time := 0.0
 var vertical_speed := 0.0
 
-func build(index: int) -> void:
+func build(index: int, advanced := false) -> void:
 	stage = index
-	gates = ROUTES[stage]
+	gates = Gusts.ROUTES[stage] if advanced else ROUTES[stage]
 	landing_x = gates.back()[0] + 630
 	game.goal_x = landing_x + 510
 	game.level_width = game.goal_x + 450
@@ -65,6 +68,12 @@ func build(index: int) -> void:
 			flyers.append({"node": flyer, "origin": origin, "phase": i * 1.7 + y * 0.021, "kind": kind})
 		for offset in [-110, 0, 110]:
 			game.add_pickup(Vector2(x + offset, center), i in [0, 2, 4] and offset == 0)
+	if advanced:
+		for i in range(gates.size() - 1):
+			var edge: float = gates[i][0] + 150
+			var end: float = gates[i + 1][0] + (35 if stage >= 2 else -100)
+			shear.append(Vector3(edge, end, (70 + stage * 16) * (-1 if i % 2 == 0 else 1)))
+		repair = game.sprite("heart", Vector2(flight_checkpoint_x() + 34, gates[3][1]))
 	queue_redraw()
 
 func draw_plane() -> void:
@@ -89,6 +98,12 @@ func _draw() -> void:
 		for offset in [-68, 68]:
 			var pos := Vector2(gate[0], gate[1] + offset)
 			draw_arc(pos, 12, 0, TAU, 20, Color("f6e6a1"), 2, true)
+	for gust in shear:
+		draw_rect(Rect2(gust.x, TOP, gust.y - gust.x, BOTTOM - TOP), Color(0.26, 0.63, 0.82, 0.10))
+		for x in range(int(gust.x + 44), int(gust.y), 103):
+			for y in [216, 330, 447]:
+				var dy := signf(gust.z) * 10
+				draw_polyline(PackedVector2Array([Vector2(x - 8, y - dy), Vector2(x, y), Vector2(x + 8, y - dy)]), Color("6c9eab"), 3, true)
 	var checkpoint_x := flight_checkpoint_x()
 	draw_line(Vector2(checkpoint_x, TOP), Vector2(checkpoint_x, BOTTOM), Color(0.3, 0.58, 0.65, 0.28), 3, true)
 
@@ -138,7 +153,16 @@ func fly(dt: float) -> void:
 		vertical_speed = move_toward(vertical_speed, Input.get_axis("fly_up", "fly_down") * 325, dt * 1950)
 	p.position.x += dt * speed
 	var bottom := 580.0 if p.position.x >= landing_x - 350 or p.position.x < LAUNCH_X + 350 else BOTTOM
-	p.position.y = clampf(p.position.y + vertical_speed * dt, TOP, bottom)
+	var drift := 0.0
+	for gust in shear:
+		if p.position.x >= gust.x and p.position.x <= gust.y:
+			drift = gust.z
+			game.hint_label.text = game.loc("Wind shear! Steer against the arrows.")
+	p.position.y = clampf(p.position.y + (vertical_speed + drift) * dt, TOP, bottom)
+	if repair != null and repair.visible and p.position.distance_to(repair.position) < 45 and game.hearts < 3:
+		game.hearts = 3
+		repair.hide()
+		game.sound("magic")
 	plane.position = p.position
 	plane.rotation = clampf(vertical_speed * 0.00055, -0.23, 0.23)
 	if not checkpoint_passed and p.position.x >= flight_checkpoint_x():
