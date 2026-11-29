@@ -134,5 +134,11 @@ const TEXT = {
 	"Updraft orchard": "升风果园",
 	"Twin windmills": "双风车",
 	"Gale viaduct": "疾风高架",
-	"Hold jump in the rising wind to glide across.": "在上升气流中按住跳跃，滑翔过谷。"
+	"Hold jump in the rising wind to glide across.": "在上升气流中按住跳跃，滑翔过谷。",
+	"Parcel depot": "包裹仓",
+	"Sorting line": "分拣线",
+	"Reverse rollers": "反向滚轮",
+	"Cargo catwalk": "货运栈道",
+	"Freight terminal": "货运总站",
+	"Conveyors push both ways. Jump at the edge.": "传送带有正反两个方向，在边缘起跳。"
 }

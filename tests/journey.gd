@@ -16,10 +16,11 @@ func run() -> void:
 		for frame in range(4000):
 			await physics_frame
 			if game.mode != "playing": break
-			if game.journey.kind == 1:
+			if game.journey.kind in [1, 2]:
 				var near_wind := false
 				for gate in game.journey.gates:
-					if game.player.position.x > gate.x - 34 and game.player.position.x < gate.end: near_wind = true
+					var approach := 34 if game.journey.kind == 1 else 23
+					if game.player.position.x > gate.x - approach and game.player.position.x < gate.end: near_wind = true
 				if near_wind: Input.action_press("jump")
 				else: Input.action_release("jump")
 		Input.action_release("right")

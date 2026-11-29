@@ -2,6 +2,7 @@ extends Node2D
 
 const Springs = preload("res://scripts/chapters/springs.gd")
 const Wind = preload("res://scripts/chapters/wind.gd")
+const Belts = preload("res://scripts/chapters/belts.gd")
 var game: Node
 var variant := 0
 var kind := 0
@@ -9,13 +10,12 @@ var gates: Array[Dictionary] = []
 var gems: Array[Vector2] = []
 var checkpoint_x := 0.0
 var checkpoint_passed := false
-var speed_boost := 0.0
-var gravity_scale := 1.0
+var track_time := 0.0
 
 func build(index: int) -> void:
 	kind = index / 5
 	variant = index % 5
-	var route: Array = (Wind.ROUTES if kind == 1 else Springs.ROUTES)[variant]
+	var route: Array = [Springs.ROUTES, Wind.ROUTES, Belts.ROUTES][kind][variant]
 	var last: Array = route.back()
 	var length: int = int(last[0]) + int(last[1]) + 22
 	game.level_width = length * 64
@@ -35,6 +35,7 @@ func build(index: int) -> void:
 	checkpoint_x = (int(mid[0]) + int(mid[1]) + 3) * 64
 	game.sprite("flag_blue_a", Vector2(checkpoint_x, 547), "Tiles", Vector2(96, 96))
 	game.sprite("flag_green_a", Vector2(game.goal_x, 512), "Tiles", Vector2(160, 160))
+	queue_redraw()
 	for gate_index in [0, 1, gates.size() - 1]:
 		var gem := Vector2(float(gates[gate_index].end) + 215, 552)
 		gems.append(gem)
@@ -45,15 +46,19 @@ func build(index: int) -> void:
 func add_ground(start: int, end: int, theme: String) -> void:
 	game.platform(Rect2(start * 64, 608, (end - start) * 64, 192), theme, true)
 
-func update_route(_dt: float) -> void:
+func update_route(dt: float) -> void:
 	var p: CharacterBody2D = game.player
+	track_time += dt
 	if not checkpoint_passed and absf(p.position.x - checkpoint_x) < 44:
 		checkpoint_passed = true
 		game.checkpoint_active = true
 		game.checkpoint = Vector2(checkpoint_x, 520)
 		game.sound("magic")
 	if kind == 1:
-		update_wind(p, _dt)
+		update_wind(p, dt)
+		return
+	if kind == 2:
+		update_belts(p, dt)
 		return
 	for gate in gates:
 		if p.is_on_floor() and absf(p.position.x - gate.x) < 26 and p.position.y > 550:
@@ -72,6 +77,15 @@ func update_wind(p: CharacterBody2D, dt: float) -> void:
 		return
 
 func _draw() -> void:
+	if kind == 2:
+		for i in range(gates.size()):
+			var x: float = gates[i].x - 285
+			draw_rect(Rect2(x, 588, 310, 20), Color("7c91a5"))
+			for arrow in range(6):
+				var direction := belt_direction(i)
+				var start := Vector2(x + 25 + arrow * 45, 598)
+				draw_polyline(PackedVector2Array([start + Vector2(-7 * direction, -5), start, start + Vector2(-7 * direction, 5)]), Color("f9de93"), 3)
+		return
 	if kind != 1: return
 	for gate in gates:
 		var x: float = gate.x - 45
@@ -80,3 +94,15 @@ func _draw() -> void:
 			for y in [394, 460, 530, 585]:
 				draw_polyline(PackedVector2Array([Vector2(x + 18, y + 8), Vector2(x + 28, y), Vector2(x + 38, y + 8)]), Color("69aab7"), 3, true)
 			x += 62
+
+func belt_direction(index: int) -> float:
+	return -1.0 if (index + variant) % 2 == 1 else 1.0
+
+func update_belts(p: CharacterBody2D, dt: float) -> void:
+	game.hint_label.text = game.loc("Conveyors push both ways. Jump at the edge.")
+	if not p.is_on_floor(): return
+	for i in range(gates.size()):
+		var gate := gates[i]
+		if p.position.x > gate.x - 285 and p.position.x < gate.x + 20:
+			p.position.x += dt * belt_direction(i) * (72 + variant * 12)
+			return
