@@ -25,6 +25,7 @@ var arrived := false
 var checkpoint_passed := false
 var speed := 0.0
 var time := 0.0
+var traffic_time := 0.0
 var crossed := 0
 var car := Node2D.new()
 var blocked_signal := false
@@ -128,6 +129,7 @@ func reset_after_respawn() -> void:
 
 func drive(dt: float) -> void:
 	time += dt
+	traffic_time += dt * game.options.travel_rate()
 	var lights: Array[int] = []
 	for i in range(intersections.size()):
 		lights.append(signal_at(i))
@@ -135,7 +137,7 @@ func drive(dt: float) -> void:
 		drawn_lights = lights
 		queue_redraw()
 	for actor in traffic:
-		var leg := fposmod(time * (0.15 + stage * 0.027) + actor.offset, 2.0)
+		var leg := fposmod(traffic_time * (0.15 + stage * 0.027) + actor.offset, 2.0)
 		actor.node.position.x = lerpf(actor.left, actor.right, 1 - absf(leg - 1))
 		actor.node.scale.x = 1 if leg < 1 else -1
 	var p: CharacterBody2D = game.player
@@ -176,8 +178,7 @@ func drive(dt: float) -> void:
 			var next_y := p.position.y + lateral * dt
 			if next_y < LANES[0] - 2 or next_y > LANES[2] + 2:
 				speed *= 0.51
-				game.hurt()
-				if game.mode != "playing": return
+				if game.hurt(): return
 	p.position = Vector2(next_x, clampf(p.position.y + lateral * dt, LANES[0], LANES[2]))
 	car.position = p.position
 	game.hint_label.text = game.loc(hint)
@@ -190,8 +191,7 @@ func drive(dt: float) -> void:
 		var delta: Vector2 = actor.node.position - p.position
 		if absf(delta.x) < 67 and absf(delta.y) < 25:
 			if p.invincible <= 0 and game.red_time <= 0: speed *= 0.45
-			game.hurt()
-			if game.mode != "playing": return
+			if game.hurt(): return
 			break
 	if p.position.x >= exit_x:
 		arrived = true

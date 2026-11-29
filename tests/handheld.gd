@@ -33,6 +33,11 @@ func run() -> void:
 	await press(JOY_BUTTON_A)
 	check(game.mode == "playing", "Gamepad A starts game from title")
 	await frames(40)
+	var floor_y: float = game.player.position.y
+	await press(JOY_BUTTON_A)
+	check(game.player.position.y < floor_y - 20, "Gamepad A jumps during gameplay")
+	check(game.controls_label.text.contains("跳跃 A"), "HUD displays gamepad controls after using the controller")
+	await frames(28)
 	var x: float = game.player.position.x
 	var axis := InputEventJoypadMotion.new()
 	axis.axis = JOY_AXIS_LEFT_X
@@ -64,6 +69,44 @@ func run() -> void:
 	check(game.mode == "paused", "B returns from settings to pause")
 	await press(JOY_BUTTON_A)
 	check(game.mode == "playing", "A resumes with focus restored")
+	var right := InputEventKey.new()
+	right.physical_keycode = KEY_RIGHT
+	right.pressed = true
+	Input.parse_input_event(right)
+	await frames()
+	check(game.controls_label.text.contains("跳跃 Space"), "Keyboard input restores keyboard hints")
+	right = InputEventKey.new()
+	right.physical_keycode = KEY_RIGHT
+	Input.parse_input_event(right)
+	await frames()
+
+	game.start_level(0)
+	game.blaster = true
+	var enemy: Dictionary = game.enemies[0]
+	game.player.position = enemy.node.position - Vector2(150, 0)
+	await press(JOY_BUTTON_RIGHT_SHOULDER)
+	await frames(24)
+	check(not enemy.alive and game.enemies_defeated == 1, "Gamepad RB fires and defeats a monster")
+	await press(JOY_BUTTON_START)
+	game.show_settings()
+	await press(JOY_BUTTON_DPAD_UP)
+	check(root.gui_get_focus_owner().text == game.loc("Toggle fullscreen"), "D-pad navigates the settings menu")
+
+	game.start_level(13)
+	var flight = game.flight
+	game.player.position = Vector2(flight.LAUNCH_X + 5, 568)
+	await frames(4)
+	game.player.position.x = flight.LAUNCH_X + 380
+	game.player.position.y = 425
+	axis = InputEventJoypadMotion.new()
+	axis.axis = JOY_AXIS_LEFT_Y
+	axis.axis_value = -1.0
+	Input.parse_input_event(axis)
+	await frames(14)
+	check(flight.mounted and game.player.position.y < 390, "Gamepad left stick steers the plane upward")
+	axis = InputEventJoypadMotion.new()
+	axis.axis = JOY_AXIS_LEFT_Y
+	Input.parse_input_event(axis)
 	game._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
 	check(game.mode == "paused", "Focus loss pauses")
 	for child in game.get_children():

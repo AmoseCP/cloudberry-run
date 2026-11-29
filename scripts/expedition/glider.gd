@@ -3,6 +3,7 @@ extends "res://scripts/expedition/chapter.gd"
 const NAMES = ["Glide school","Safe altitude","Low clouds","Ridge currents","Ridge voyage"]
 const THEMES = ["grass","stone","grass","snow","purple"]
 const HINT = "Glide through the rings. Tap jump to restart thrust."
+const CONTROLS = ["fly_up", "fly_down", "jump"]
 const LAYOUTS = [
 	[[7,1],[7,2],[8,2]], [[7,2],[8,2],[8,3]], [[8,2],[9,3],[9,3]],
 	[[8,3],[9,3],[10,4]], [[9,3],[10,4],[11,4]]

@@ -3,6 +3,7 @@ extends "res://scripts/expedition/chapter.gd"
 const NAMES = ["Fit the floats","Out of the basin","Choose the kit","Shore depot","Amphibious rescue"]
 const THEMES = ["sand","grass","stone","snow","purple"]
 const HINT = "Tap jump at a service bay to swap wheels and floats."
+const CONTROLS = ["left", "right", "jump"]
 const LAYOUTS = [
 	[[7,1],[7,2],[8,2]], [[8,2],[8,2],[9,3]], [[8,2],[9,3],[9,3]],
 	[[9,3],[10,3],[10,4]], [[10,3],[10,4],[11,4]]

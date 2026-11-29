@@ -3,6 +3,7 @@ extends "res://scripts/expedition/chapter.gd"
 const NAMES = ["Two trail map","Choose a route","Open the shortcut","Hidden third stop","Old town survey"]
 const THEMES = ["grass","stone","sand","grass","purple"]
 const HINT = "Visit the map markers in any order. Jump at an arch for a shortcut."
+const CONTROLS = ["left", "right", "fly_up", "fly_down", "jump"]
 const LAYOUTS = [
 	[[7,1],[7,2],[7,2]], [[7,2],[8,2],[8,2]], [[8,2],[8,3],[9,3]],
 	[[8,3],[9,3],[9,4]], [[9,3],[10,4],[11,4]]

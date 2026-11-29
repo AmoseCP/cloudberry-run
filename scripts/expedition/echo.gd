@@ -3,6 +3,7 @@ extends "res://scripts/expedition/chapter.gd"
 const NAMES = ["Echo recorder","Walk replay","Offset plates","Crate and echo","Hall of echoes"]
 const THEMES = ["purple","stone","stone","sand","purple"]
 const HINT = "Tap jump to record and replay. Stand with your echo on both plates."
+const CONTROLS = ["left", "right", "fly_up", "fly_down", "jump"]
 const LAYOUTS = [
 	[[6,1],[6,2],[7,2]], [[7,2],[7,2],[8,3]], [[8,2],[8,3],[9,3]],
 	[[8,3],[9,3],[9,4]], [[9,3],[9,4],[10,4]]

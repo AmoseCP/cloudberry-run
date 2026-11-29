@@ -3,6 +3,7 @@ extends "res://scripts/expedition/chapter.gd"
 const NAMES = ["Carry the parcel","Car to plane","Water to shore","Three-stage relay","Night freight"]
 const THEMES = ["grass","stone","sand","purple","stone"]
 const HINT = "Jump to load or hand over the parcel. Steer around the barriers."
+const CONTROLS = ["left", "right", "fly_up", "fly_down", "jump"]
 const LAYOUTS = [
 	[[7,1],[7,1],[8,2]], [[8,2],[8,3],[8,3]], [[8,3],[8,1],[9,2]],
 	[[9,2],[9,3],[10,4]], [[9,4],[10,2],[11,3]]

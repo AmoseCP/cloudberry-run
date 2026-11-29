@@ -3,6 +3,7 @@ extends "res://scripts/expedition/chapter.gd"
 const NAMES = ["Harbor rope", "Long pendulum", "Twin rigging", "High berth", "Swing bridge"]
 const THEMES = ["sand","grass","stone","purple","grass"]
 const HINT = "Hold up to grab a rope. Swing right and jump to release."
+const CONTROLS = ["left", "right", "fly_up", "jump"]
 const LAYOUTS = [
 	[[5,1],[6,2],[6,2]], [[6,2],[7,2],[6,3]], [[7,2],[7,3],[8,3]],
 	[[6,3],[8,3],[7,4]], [[8,3],[7,4],[9,4]]
@@ -45,7 +46,7 @@ func tick(dt: float) -> void:
 	if p.position.x >= route.exit:
 		route.clear_room()
 	elif p.position.y > 618 or p.position.x < route.entry:
-		route.game.hurt()
+		if route.game.hurt(): return
 		enter()
 
 func paint() -> void:

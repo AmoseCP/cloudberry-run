@@ -19,7 +19,7 @@ func run() -> void:
 	for b in game.overlay.find_children("*", "Button", true, false):
 		check(b.get_global_rect().end.y <= game.get_viewport_rect().size.y, "Title button stays within viewport: " + b.text)
 	check(game.music.playing, "Music playback starts")
-	check(InputMap.action_get_events("jump").size() == 4, "Keyboard and controller jump mapped")
+	check(InputMap.action_get_events("jump").size() == 2, "Keyboard and controller jump mapped")
 	for level in range(3):
 		game.lives = 3
 		game.start_level(level)

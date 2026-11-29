@@ -3,6 +3,7 @@ extends "res://scripts/expedition/chapter.gd"
 const NAMES = ["Soft bank","Charged leap","Dry islands","Mud shelves","Marsh crossing"]
 const THEMES = ["grass","sand","grass","stone","purple"]
 const HINT = "Hold jump to charge in mud, then release while moving right."
+const CONTROLS = ["right", "jump"]
 const LAYOUTS = [
 	[[6,1],[6,2],[7,2]], [[6,2],[7,2],[7,3]], [[7,2],[7,3],[8,3]],
 	[[7,3],[8,3],[8,4]], [[8,3],[8,4],[9,4]]

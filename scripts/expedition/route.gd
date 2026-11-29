@@ -1,9 +1,14 @@
 extends Node2D
 
 const Catalog = preload("res://scripts/expedition/catalog.gd")
+const Challenge = preload("res://scripts/expedition/challenge.gd")
 const GROUND := 608.0
 var game: Node
 var controller
+var layout: Array
+var challenge := -1
+var safe_section := 0
+var gem_ledges: Array[Vector2] = []
 var stage := 0
 var section := 0
 var rooms: Array[Rect2] = []
@@ -28,7 +33,18 @@ func build(index: int) -> void:
 	time_trial = script.get_script_constant_map().get("TIMED", false)
 	controller = script.new()
 	controller.route = self
-	var layout: Array = script.LAYOUTS[stage]
+	layout = script.LAYOUTS[stage]
+	build_rooms(index % 5 == 2)
+
+func build_challenge(page: int) -> void:
+	challenge = page
+	controller = Challenge.new()
+	controller.route = self
+	var difficulty := 1 + page / 2
+	layout = [[9, difficulty], [10, difficulty], [11, difficulty]]
+	build_rooms(true)
+
+func build_rooms(optional_ledges: bool) -> void:
 	var cursor := 640.0
 	for variant in layout:
 		var width: float = variant[0] * 64.0
@@ -41,7 +57,12 @@ func build(index: int) -> void:
 	game.platform(Rect2(0, GROUND, ceilf(game.level_width / 64) * 64, 192), theme, true)
 	for i in range(rooms.size()):
 		var bay := rooms[i]
-		game.add_pickup(Vector2(bay.end.x + 125, 552), true)
+		var gem := Vector2(bay.end.x + 125, 552)
+		if optional_ledges and (i == 1 or challenge >= 0):
+			gem.y = 476
+			game.platform(Rect2(gem.x - 38, 528, 128, 24), theme, false, true)
+			gem_ledges.append(gem)
+		game.add_pickup(gem, true)
 		for dx in [62, 192]:
 			game.add_pickup(Vector2(bay.end.x + dx, 552), false)
 	checkpoint_flag = game.sprite("flag_blue_a", Vector2(rooms[1].position.x - 165, 546), "Tiles", Vector2(96, 96))
@@ -60,6 +81,7 @@ func step(dt: float) -> void:
 	if not active:
 		if section > 0 and player.position.x >= room.position.x - 170 and safe_x < room.position.x - 170:
 			safe_x = room.position.x - 170
+			safe_section = section
 			game.checkpoint = Vector2(safe_x, 520)
 			game.checkpoint_active = true
 			checkpoint_flag.position.x = safe_x
@@ -70,7 +92,7 @@ func step(dt: float) -> void:
 		active = true
 		entry = room.position.x
 		exit = room.end.x
-		difficulty = controller.LAYOUTS[stage][section][1]
+		difficulty = layout[section][1]
 		timer = 0
 		player.position = Vector2(entry + 18, 583)
 		player.velocity = Vector2.ZERO
@@ -100,8 +122,7 @@ func clear_room() -> void:
 func reset_after_respawn() -> void:
 	active = false
 	timer = 0
-	if section >= rooms.size():
-		section = rooms.size() - 1
+	section = safe_section
 	player.sprite.rotation = 0
 	player.sprite.flip_v = false
 	player.sprite.show()
@@ -109,7 +130,7 @@ func reset_after_respawn() -> void:
 
 func start_practice(index: int) -> void:
 	practicing = true
-	section = index
+	safe_section = index
 	safe_x = rooms[index].position.x - 130
 	game.checkpoint = Vector2(safe_x, 520)
 	game.checkpoint_active = true

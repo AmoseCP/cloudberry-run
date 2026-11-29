@@ -120,7 +120,7 @@ func reset_after_respawn() -> void:
 	game.player.sprite.visible = not mounted
 
 func fly(dt: float) -> void:
-	course_time += dt
+	course_time += dt * game.options.travel_rate()
 	for flyer in flyers:
 		var origin: Vector2 = flyer.origin
 		var phase: float = flyer.phase + course_time * (1.4 + stage * 0.19)
@@ -139,9 +139,9 @@ func fly(dt: float) -> void:
 		game.player.position = plane.position
 		game.player.sprite.hide()
 		game.sound("jump")
-	game.hint_label.text = game.loc("Fly up and down with W/S, arrows or left stick. Dodge the flyers.")
+	game.hint_label.text = game.loc("Dodge the flyers.")
 	var p: CharacterBody2D = game.player
-	var speed := 231.0 + stage * 20
+	var speed: float = (231.0 + stage * 20) * game.options.travel_rate()
 	var target_y: float
 	if p.position.x < LAUNCH_X + 350:
 		target_y = 425
@@ -175,7 +175,7 @@ func fly(dt: float) -> void:
 	for flyer in flyers:
 		var delta: Vector2 = flyer.node.position - p.position
 		if absf(delta.x) < 53 and absf(delta.y) < 33:
-			game.hurt()
+			if game.hurt(): return
 			break
 	plane.modulate.a = 0.52 if p.invincible > 0 and int(course_time * 15) % 2 == 0 else 1.0
 	if p.position.x >= landing_x and mounted:

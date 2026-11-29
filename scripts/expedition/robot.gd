@@ -3,6 +3,7 @@ extends "res://scripts/expedition/chapter.gd"
 const NAMES = ["Follow and wait","Service crawlspace","Two pressure plates","Parallel roofs","Rooftop partners"]
 const THEMES = ["stone","stone","sand","snow","purple"]
 const HINT = "Jump toggles robot follow. Press up at the vent, then stand on your plate."
+const CONTROLS = ["left", "right", "fly_up", "fly_down", "jump"]
 const LAYOUTS = [
 	[[7,1],[7,2],[8,2]], [[7,2],[8,2],[8,3]], [[8,2],[9,3],[9,3]],
 	[[9,3],[9,3],[10,4]], [[9,3],[10,4],[11,4]]

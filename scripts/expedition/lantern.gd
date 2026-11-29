@@ -3,6 +3,7 @@ extends "res://scripts/expedition/chapter.gd"
 const NAMES = ["Light the bridge","Lantern fork","Lamp landing","Dark cache","Lighthouse"]
 const THEMES = ["stone","purple","stone","sand","purple"]
 const HINT = "Tap jump to pick up the lamp, then set it on the pedestal."
+const CONTROLS = ["left", "right", "fly_up", "fly_down", "jump"]
 const LAYOUTS = [
 	[[6,1],[7,2],[7,2]], [[7,2],[7,2],[8,3]], [[8,2],[8,3],[8,3]],
 	[[8,3],[8,4],[9,3]], [[9,3],[9,4],[10,4]]

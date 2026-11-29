@@ -276,8 +276,9 @@ func reset_after_respawn() -> void:
 
 func beam_phase(index: int) -> int:
 	var time := fposmod(track_time + index * (1.1 + variant * 0.12), 4.6)
-	if time < 1.85 - variant * 0.085: return 0
-	return 1 if time < 2.4 - variant * 0.085 else 2
+	var extra := 0.7 if game.options.assists & game.Options.TIMING else 0.0
+	if time < 1.85 - variant * 0.085 + extra: return 0
+	return 1 if time < 2.4 - variant * 0.085 + extra else 2
 
 func update_beams(p: CharacterBody2D) -> void:
 	game.hint_label.text = game.loc("Wait for the beam to turn green before crossing.")

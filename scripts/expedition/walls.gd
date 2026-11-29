@@ -3,6 +3,7 @@ extends "res://scripts/expedition/chapter.gd"
 const NAMES = ["Marked wall", "Twin walls", "Short ledges", "Moving shaft", "Bell tower"]
 const THEMES = ["grass", "stone", "grass", "stone", "purple"]
 const HINT = "Jump on yellow walls, then push toward the other wall."
+const CONTROLS = ["left", "right", "jump"]
 const LAYOUTS = [
 	[[5,1],[5,2],[6,2]], [[5,2],[6,2],[6,3]], [[6,2],[5,3],[7,3]],
 	[[6,2],[7,4],[6,3]], [[6,3],[7,4],[6,4]]

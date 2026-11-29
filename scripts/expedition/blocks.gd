@@ -3,6 +3,7 @@ extends "res://scripts/expedition/chapter.gd"
 const NAMES = ["Bridge patch","Block stairs","Recover and rebuild","River workshop","Broken crossing"]
 const THEMES = ["sand","grass","stone","snow","purple"]
 const HINT = "Jump places a block at the next anchor. Down recovers the last block."
+const CONTROLS = ["left", "right", "fly_down", "jump"]
 const LAYOUTS = [
 	[[6,1],[7,2],[7,2]], [[7,2],[7,2],[8,3]], [[8,2],[8,3],[8,3]],
 	[[8,3],[8,4],[9,3]], [[9,3],[9,4],[10,4]]

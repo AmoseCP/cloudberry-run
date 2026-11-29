@@ -16,6 +16,7 @@ func enter() -> void:
 	bubbles.clear()
 	station = 0
 	capacity = 2.5 - route.difficulty * 0.18
+	if route.game.options.assists & route.game.Options.AIR: capacity *= 1.6
 	air = capacity
 	route.player.position.y = 456
 	for i in range(2):
@@ -34,7 +35,7 @@ func tick(dt: float) -> void:
 	if p.position.x >= route.exit:
 		route.clear_room()
 	elif air <= 0:
-		route.game.hurt()
+		if route.game.hurt(): return
 		p.position.x = route.entry + 18
 		enter()
 

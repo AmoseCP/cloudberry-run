@@ -41,3 +41,6 @@ func paint() -> void:
 
 func pilot() -> Array:
 	return driver.pilot() if driver != null else []
+
+func controls() -> Array:
+	return driver.controls() if driver != null else super.controls()

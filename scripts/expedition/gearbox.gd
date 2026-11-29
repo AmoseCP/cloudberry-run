@@ -3,6 +3,7 @@ extends "res://scripts/expedition/chapter.gd"
 const NAMES = ["Gear practice","Low gear hill","Wet asphalt","Hill lights","Rainy hilltown"]
 const THEMES = ["stone","grass","snow","stone","purple"]
 const HINT = "Up shifts gears. Use low gear uphill and brake on wet roads."
+const CONTROLS = ["left", "right", "fly_up"]
 const LAYOUTS = [
 	[[7,1],[7,1],[8,2]], [[8,1],[8,2],[9,2]], [[8,2],[9,2],[9,3]],
 	[[9,2],[9,3],[10,3]], [[9,3],[10,3],[11,4]]
@@ -44,7 +45,7 @@ func tick(dt: float) -> void:
 	if slick and speed > 228 and throttle >= 0:
 		p.position.y += dt * 91
 		if p.position.y > 570 - grade(x) + 38:
-			route.game.hurt()
+			if route.game.hurt(): return
 			speed *= 0.35
 	else:
 		p.position.y = move_toward(p.position.y,570-grade(x),dt*155)

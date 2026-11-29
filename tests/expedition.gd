@@ -3,6 +3,13 @@ extends SceneTree
 func _initialize() -> void:
 	call_deferred("run")
 
+func corridor_inputs(game) -> Array:
+	var pressed := ["right", "run"]
+	for gem in game.expedition.gem_ledges:
+		var dx: float = gem.x - game.player.position.x
+		if dx < 75 and dx > -20: pressed.append("jump")
+	return pressed
+
 func run() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
@@ -22,7 +29,7 @@ func run() -> void:
 			if game.checkpoint_active and not restored:
 				game.hurt(true)
 				restored = game.player.position == game.checkpoint and game.lives == 2
-			var pressed: Array = expedition.controller.pilot() if expedition.active else ["right", "run"]
+			var pressed: Array = expedition.controller.pilot() if expedition.active else corridor_inputs(game)
 			for action in actions:
 				if action in pressed:
 					if not Input.is_action_pressed(action): Input.action_press(action)

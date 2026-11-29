@@ -3,6 +3,7 @@ extends "res://scripts/expedition/chapter.gd"
 const NAMES = ["Inversion booth", "Ceiling path", "Opposite floors", "Keystone ceiling", "Gravity gallery"]
 const THEMES = ["stone","purple","stone","snow","purple"]
 const HINT = "Press up to flip gravity and pass alternating barriers."
+const CONTROLS = ["left", "right", "fly_up"]
 const LAYOUTS = [
 	[[6,1],[7,2],[7,2]], [[7,2],[8,2],[8,3]], [[8,2],[8,3],[9,3]],
 	[[8,3],[10,3],[9,4]], [[10,3],[9,4],[11,4]]

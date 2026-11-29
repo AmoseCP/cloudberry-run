@@ -3,6 +3,7 @@ extends "res://scripts/expedition/chapter.gd"
 const NAMES = ["Sun and rain","Rain catchment","Dry climbing","Between squalls","Storm roof"]
 const THEMES = ["grass","sand","stone","snow","purple"]
 const HINT = "Tap jump at the weather post. Match the next panel before crossing."
+const CONTROLS = ["left", "right", "jump"]
 const LAYOUTS = [
 	[[7,1],[7,2],[8,2]], [[8,2],[8,2],[9,3]], [[8,2],[9,3],[9,3]],
 	[[9,3],[9,3],[10,3]], [[9,3],[10,4],[11,4]]

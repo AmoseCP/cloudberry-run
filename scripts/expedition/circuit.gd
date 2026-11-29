@@ -29,7 +29,9 @@ func tick(dt: float) -> void:
 	var move: Vector2 = route.axis().limit_length()*244*dt
 	p.position = (p.position+move).clamp(Vector2(route.entry+18,425),Vector2(limit,583))
 	if linked < relays.size() and route.edge("fly_up") and p.position.distance_to(relays[linked]) < 33:
-		if linked == 0: power = 5.7 - route.difficulty*0.36
+		if linked == 0:
+			power = 5.7 - route.difficulty*0.36
+			if route.game.options.assists & route.game.Options.TIMING: power *= 1.5
 		linked += 1
 		route.game.sound("coin")
 	if linked == relays.size() and p.position.x >= route.exit: route.clear_room()

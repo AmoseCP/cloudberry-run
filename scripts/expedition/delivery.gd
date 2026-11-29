@@ -3,6 +3,7 @@ extends "res://scripts/expedition/chapter.gd"
 const NAMES = ["Fixed drop","High and low","Moving receiver","Ordered cargo","Evening flight"]
 const THEMES = ["grass","sand","stone","purple","stone"]
 const HINT = "Line up with each cargo ring and tap jump to drop the parcel."
+const CONTROLS = ["fly_up", "fly_down", "jump"]
 const LAYOUTS = [
 	[[7,1],[7,2],[8,2]], [[7,2],[8,2],[9,3]], [[8,2],[9,3],[9,3]],
 	[[9,3],[9,3],[10,4]], [[9,3],[10,4],[11,4]]
