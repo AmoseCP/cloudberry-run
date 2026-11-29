@@ -15,6 +15,8 @@ const ROUTES = [
 const LENGTHS := [4660, 5090, 5520, 5960, 6570]
 const WATER_COLORS := ["80c8d1", "6bbecf", "78b6c9", "75b9db", "8aafcd"]
 
+const Tides = preload("res://scripts/chapters/tides.gd")
+var jets: Array = []
 var game: Node
 var stage := 0
 var exit_x := 0.0
@@ -28,10 +30,11 @@ var time := 0.0
 var checkpoint_mark: Sprite2D
 var current_sections: Array[Rect2] = []
 
-func build(index: int) -> void:
+func build(index: int, advanced := false) -> void:
 	stage = index
-	route = ROUTES[index]
-	exit_x = LENGTHS[index]
+	route = Tides.ROUTES[index] if advanced else ROUTES[index]
+	exit_x = Tides.LENGTHS[index] if advanced else LENGTHS[index]
+	jets = Tides.JETS[index] if advanced else []
 	game.goal_x = exit_x + 420
 	game.level_width = game.goal_x + 420
 	game.platform(Rect2(0, SEABED, ENTRY_X, 192), "sand", true)
@@ -104,6 +107,13 @@ func _draw() -> void:
 			var base := Vector2(x + stem * 13, SEABED - 1)
 			var height := 28.0 + 9 * stem + (x % 47) * 0.55
 			draw_polyline(PackedVector2Array([base, base + Vector2(-11, -height * 0.4), base + Vector2(4, -height * 0.72), base + Vector2(stem * 6, -height)]), Color("4d9f96"), 5, true)
+	for jet in jets:
+		var color := Color(0.68, 0.94, 0.99, 0.22)
+		draw_rect(Rect2(jet[0], SURFACE, jet[1], SEABED - SURFACE), color)
+		for x in range(int(jet[0]) + 51, int(jet[0] + jet[1]), 116):
+			for y in [283, 380, 484, 562]:
+				var dy: float = signf(jet[2]) * 10
+				draw_polyline(PackedVector2Array([Vector2(x - 8, y - dy), Vector2(x, y), Vector2(x + 8, y - dy)]), Color("d8fcff"), 3)
 	for current in current_sections:
 		for x in range(int(current.position.x) + 40, int(current.end.x), 90):
 			for y in [285, 395, 505]:
@@ -137,13 +147,19 @@ func swim(dt: float) -> void:
 		if area.has_point(p.position):
 			current = -42.0 - stage * 7
 	swim_velocity = swim_velocity.move_toward(steer * Vector2(265, 235), dt * 1090)
-	p.position += (swim_velocity + Vector2(current, 0)) * dt
+	var vertical_flow := 0.0
+	for jet in jets:
+		if p.position.x >= jet[0] and p.position.x <= jet[0] + jet[1]:
+			vertical_flow = jet[2]
+	p.position += (swim_velocity + Vector2(current, vertical_flow)) * dt
 	p.position = p.position.clamp(Vector2(ENTRY_X + 18, SURFACE + 24), Vector2(exit_x - 20, SEABED - 24))
 	if steer.x != 0:
 		p.facing = signf(steer.x)
 	p.update_sprite("jump")
 	p.sprite.rotation = clampf(swim_velocity.y * p.facing * 0.0015, -0.32, 0.32)
-	if current < 0:
+	if vertical_flow != 0:
+		game.hint_label.text = game.loc("Swim against the rising or sinking current.")
+	elif current < 0:
 		game.hint_label.text = game.loc("The current pushes left. Keep swimming right.")
 	else:
 		game.hint_label.text = game.loc("Swim in four directions. Avoid fish, shrimp and crabs.")

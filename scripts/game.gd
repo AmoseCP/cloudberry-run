@@ -403,6 +403,13 @@ func build_level(index: int) -> void:
 	journey = null
 	goal_x = 4540
 	level_width = 4800
+	if index >= Levels.FIRST_TIDES and index < Levels.FIRST_TIDES + 5:
+		dive = Dive.new()
+		dive.game = self
+		world.add_child(dive)
+		dive.build(index - Levels.FIRST_TIDES, true)
+		spawn_player()
+		return
 	if index >= Levels.FIRST_JOURNEY:
 		journey = Journey.new()
 		journey.game = self

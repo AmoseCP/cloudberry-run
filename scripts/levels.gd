@@ -4,6 +4,7 @@ const FIRST_FLIGHT = 13
 const FIRST_DIVE = 18
 const FIRST_CITY = 23
 const FIRST_JOURNEY = 28
+const FIRST_TIDES = 78
 const Springs = preload("res://scripts/chapters/springs.gd")
 const Wind = preload("res://scripts/chapters/wind.gd")
 const Belts = preload("res://scripts/chapters/belts.gd")
@@ -14,8 +15,9 @@ const Magnets = preload("res://scripts/chapters/magnets.gd")
 const Switches = preload("res://scripts/chapters/switches.gd")
 const Portals = preload("res://scripts/chapters/portals.gd")
 const Shields = preload("res://scripts/chapters/shields.gd")
-const NAMES = ["Meadow postcard", "Amber dunes", "Violet summit", "Windmill heights", "Forest secrets", "Frost pass", "Lava workshop", "Home above the clouds", "Mushroom ravine", "Crimson orchard", "Crystal foundry", "Frozen causeway", "Starlight citadel", "Cloud runway", "Balloon windway", "Bee ridge", "Storm corridor", "Star harbor", "Coral shallows", "Shrimp lagoon", "Crab reef", "Tidal cavern", "Pearl trench", "Sunrise avenue", "Glass towers", "Market ring road", "Neon junction", "Midnight boulevard"] + Springs.NAMES + Wind.NAMES + Belts.NAMES + Lifts.NAMES + Beams.NAMES + Moon.NAMES + Magnets.NAMES + Switches.NAMES + Portals.NAMES + Shields.NAMES
-const THEMES = ["grass", "sand", "purple", "grass", "grass", "snow", "stone", "purple", "grass", "sand", "stone", "snow", "purple", "grass", "sand", "grass", "stone", "purple", "sand", "sand", "sand", "stone", "purple", "stone", "stone", "stone", "stone", "stone"] + ["grass", "sand", "stone", "grass", "purple"] + ["grass", "sand", "grass", "grass", "purple"] + ["stone", "stone", "sand", "stone", "purple"] + ["stone", "stone", "stone", "purple", "stone"] + ["stone", "stone", "sand", "purple", "stone"] + ["stone", "stone", "purple", "stone", "purple"] + ["stone", "stone", "purple", "sand", "stone"] + ["stone", "purple", "stone", "sand", "purple"] + ["grass", "grass", "grass", "purple", "purple"] + ["stone", "stone", "sand", "purple", "stone"]
+const Tides = preload("res://scripts/chapters/tides.gd")
+const NAMES = ["Meadow postcard", "Amber dunes", "Violet summit", "Windmill heights", "Forest secrets", "Frost pass", "Lava workshop", "Home above the clouds", "Mushroom ravine", "Crimson orchard", "Crystal foundry", "Frozen causeway", "Starlight citadel", "Cloud runway", "Balloon windway", "Bee ridge", "Storm corridor", "Star harbor", "Coral shallows", "Shrimp lagoon", "Crab reef", "Tidal cavern", "Pearl trench", "Sunrise avenue", "Glass towers", "Market ring road", "Neon junction", "Midnight boulevard"] + Springs.NAMES + Wind.NAMES + Belts.NAMES + Lifts.NAMES + Beams.NAMES + Moon.NAMES + Magnets.NAMES + Switches.NAMES + Portals.NAMES + Shields.NAMES + Tides.NAMES
+const THEMES = ["grass", "sand", "purple", "grass", "grass", "snow", "stone", "purple", "grass", "sand", "stone", "snow", "purple", "grass", "sand", "grass", "stone", "purple", "sand", "sand", "sand", "stone", "purple", "stone", "stone", "stone", "stone", "stone"] + ["grass", "sand", "stone", "grass", "purple"] + ["grass", "sand", "grass", "grass", "purple"] + ["stone", "stone", "sand", "stone", "purple"] + ["stone", "stone", "stone", "purple", "stone"] + ["stone", "stone", "sand", "purple", "stone"] + ["stone", "stone", "purple", "stone", "purple"] + ["stone", "stone", "purple", "sand", "stone"] + ["stone", "purple", "stone", "sand", "purple"] + ["grass", "grass", "grass", "purple", "purple"] + ["stone", "stone", "sand", "purple", "stone"] + ["snow", "snow", "snow", "snow", "snow"]
 
 static func course(index: int) -> Dictionary:
 	var courses := [

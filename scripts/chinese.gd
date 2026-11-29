@@ -182,5 +182,11 @@ const TEXT = {
 	"Blue capacitor": "蓝色电容",
 	"Double curtain": "双重电幕",
 	"Storm breakwater": "风暴防波堤",
-	"Press up at a blue crystal, then race across the electric curtain.": "在蓝晶石旁按上方向充能，趁护盾有效冲过电幕。"
+	"Press up at a blue crystal, then race across the electric curtain.": "在蓝晶石旁按上方向充能，趁护盾有效冲过电幕。",
+	"Glacier pool": "冰川水潭",
+	"Rising channel": "上涌水道",
+	"Sinking ice": "沉冰河口",
+	"Counterflow bend": "逆流弯道",
+	"Frozen estuary": "冰封入海口",
+	"Swim against the rising or sinking current.": "水流会上涌或下沉，反向游动控制深度。"
 }

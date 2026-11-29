@@ -21,7 +21,7 @@ func set_depth(target: float, actual: float) -> void:
 func run() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
-	for level in range(game.Levels.FIRST_DIVE, game.Levels.FIRST_CITY):
+	for level in range(game.Levels.FIRST_DIVE, game.Levels.FIRST_CITY) + range(game.Levels.FIRST_TIDES, game.Levels.FIRST_TIDES + 5):
 		game.lives = 3
 		game.start_level(level)
 		var dive = game.dive
@@ -39,6 +39,13 @@ func run() -> void:
 					target = pearl[1]
 					break
 			if x > dive.exit_x - 200: target = 360
+			var adjust_depth := false
+			for pearl in dive.route:
+				if not dive.jets.is_empty() and x >= pearl[0] - 115 and x <= pearl[0] and absf(pearl[1] - game.player.position.y) > 32:
+					adjust_depth = true
+					break
+			if adjust_depth: Input.action_release("right")
+			else: Input.action_press("right")
 			set_depth(target, game.player.position.y)
 		Input.action_release("right")
 		Input.action_release("fly_up")
@@ -47,6 +54,7 @@ func run() -> void:
 		check(entered and dive.landed and dive.checkpoint_passed and game.mode == "won", "Water trail did not finish")
 		check(game.gems_collected == 3, "Pearl route missed a collectible")
 
+	game.lives = 3
 	game.start_level(game.Levels.FIRST_DIVE)
 	var dive = game.dive
 	var fish: Dictionary = dive.creatures[0]

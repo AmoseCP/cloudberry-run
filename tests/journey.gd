@@ -14,6 +14,7 @@ func run() -> void:
 	for level in range(first, game.LEVEL_NAMES.size()):
 		game.lives = 3
 		game.start_level(level)
+		if game.journey == null: continue
 		Input.action_press("right")
 		Input.action_press("run")
 		for frame in range(4000):
