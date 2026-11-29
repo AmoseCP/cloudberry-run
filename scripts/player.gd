@@ -39,6 +39,8 @@ func _physics_process(dt: float) -> void:
 	sprite.position.y = -24 if game.powered_up else -12
 	sprite.modulate = Color(1, 0.29, 0.33) if game.red_time > 0 else Color.WHITE
 	invincible = maxf(0, invincible - dt)
+	sprite.modulate.a = 0.4 if invincible > 0 and int(anim * 16) % 2 == 0 else 1.0
+	if (game.flight != null and game.flight.mounted) or (game.dive != null and game.dive.swimming) or (game.city != null and game.city.driving): return
 	coyote = 0.12 if is_on_floor() else maxf(0, coyote - dt)
 	buffered = maxf(0, buffered - dt)
 	if Input.is_action_just_pressed("jump"):
@@ -66,7 +68,6 @@ func _physics_process(dt: float) -> void:
 	elif absf(velocity.x) > 25:
 		pose = "walk_a" if int(anim * 12) % 2 == 0 else "walk_b"
 	update_sprite(pose)
-	sprite.modulate.a = 0.4 if invincible > 0 and int(anim * 16) % 2 == 0 else 1.0
 	if position.y > 850:
 		game.hurt(true)
 

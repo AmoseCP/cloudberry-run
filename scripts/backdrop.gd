@@ -10,7 +10,10 @@ func _draw() -> void:
 	var sy := view.y / 720.0
 	draw_set_transform(Vector2.ZERO, 0, Vector2(sx, sy))
 	var theme_index: int = game.level_index if game.mode != "menu" else 0
-	var palettes := [0, 1, 2, 0, 3, 4, 5, 2, 3, 1, 5, 4, 2]
+	if theme_index >= game.Levels.FIRST_CITY:
+		draw_city(theme_index - game.Levels.FIRST_CITY)
+		return
+	var palettes := [0, 1, 2, 0, 3, 4, 5, 2, 3, 1, 5, 4, 2, 0, 1, 3, 5, 2, 0, 1, 3, 4, 2]
 	theme_index = palettes[theme_index]
 	var skies := [Color("d9efed"), Color("f8e7c4"), Color("d9dcef"), Color("dce9cb"), Color("e4f4fb"), Color("edc5b2")]
 	draw_rect(Rect2(0, 0, 1280, 720), skies[theme_index])
@@ -45,3 +48,28 @@ func cloud_box() -> StyleBoxFlat:
 	b.bg_color = Color("f4faf5")
 	b.set_corner_radius_all(12)
 	return b
+
+func draw_city(stage: int) -> void:
+	var skies := [Color("f4dfc4"), Color("d2ebf0"), Color("fcdec1"), Color("cbc6e5"), Color("253258")]
+	var distant := [Color("a3a9b9"), Color("a0bacb"), Color("b2a7b8"), Color("9291b6"), Color("48537a")]
+	var near := [Color("647e99"), Color("52899c"), Color("807a94"), Color("626c98"), Color("344768")]
+	draw_rect(Rect2(0, 0, 1280, 720), skies[stage])
+	draw_circle(Vector2(1040, 135), 56, Color("fff2c5"))
+	for layer in range(2):
+		var interval := 104 if layer == 0 else 156
+		var scroll: float = game.camera_x * (0.19 + layer * 0.28)
+		var start := floori(scroll / interval)
+		for i in range(start - 1, start + 15):
+			var x := i * interval - scroll
+			var height := 159 + posmod(i * 137 + stage * 83 + layer * 53, 235)
+			var y := 460 - height
+			var width := interval - 15 - posmod(i * 13, 25)
+			draw_rect(Rect2(x, y, width, height + 160), distant[stage] if layer == 0 else near[stage])
+			draw_rect(Rect2(x + width * 0.23, y - 15, width * 0.54, 15), distant[stage] if layer == 0 else near[stage])
+			if layer == 0: continue
+			for floor_y in range(y + 17, 405, 22):
+				for column in range(12, width - 10, 20):
+					var window_color := Color("f3d8a3") if posmod(floor_y + column + i * 73, 7) < 3 else Color("bed2dc")
+					if stage >= 3 and window_color == Color("bed2dc"): window_color = Color("8094b5")
+					draw_rect(Rect2(x + column, floor_y, 9, 10), window_color)
+	draw_rect(Rect2(0, 408, 1280, 203), Color("7e8f9d") if stage < 4 else Color("545e76"))

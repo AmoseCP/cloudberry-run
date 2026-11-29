@@ -30,7 +30,7 @@ func run() -> void:
 	game.show_settings()
 	game.overlay.find_child("Language", true, false).pressed.emit()
 	check(game.language == "zh_CN" and game.loc("Frost pass") == "冰霜山口", "Switch back to Chinese")
-	for i in range(3, game.LEVEL_NAMES.size()):
+	for i in range(3, game.Levels.FIRST_FLIGHT):
 		for sign_data in game.Levels.course(i).signs:
 			check(game.loc(sign_data[1]) != sign_data[1], "Missing sign translation")
 	DirAccess.remove_absolute(game.save_path)

@@ -19,7 +19,7 @@ func walk_to(x: float) -> void:
 func run() -> void:
 	game = load("res://main.tscn").instantiate()
 	root.add_child(game)
-	for level in range(game.LEVEL_NAMES.size()):
+	for level in range(game.Levels.FIRST_FLIGHT):
 		game.start_level(level)
 		var gems: Array = game.pickups.filter(func(item): return item.gem)
 		for gem in gems:

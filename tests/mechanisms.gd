@@ -61,14 +61,15 @@ func run() -> void:
 	game.player.position = game.course.gate.position - Vector2(65, -68)
 	await frames(2)
 	check(game.course.gate_open, "Collected key opens gate")
-	game.start_level(12)
+	game.start_level(game.LEVEL_NAMES.size() - 1)
+	game.city.arrived = true
 	game.player.position = Vector2(game.goal_x + 8, 570)
 	await frames(3)
 	check(game.mode == "won" and game.completed, "Final trail shows campaign completion")
 	game.completed = false
 	game.unlocked = 0
 	game.load_progress()
-	check(game.completed and game.unlocked == 12, "Final completion reloads from disk")
+	check(game.completed and game.unlocked == game.LEVEL_NAMES.size() - 1, "Final completion reloads from disk")
 	DirAccess.remove_absolute(game.save_path)
 	for node in game.get_children():
 		if node is AudioStreamPlayer: node.stop()

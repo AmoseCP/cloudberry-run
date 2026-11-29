@@ -24,6 +24,12 @@ var shot_cooldown := 0.0
 var gems_collected := 0
 var best_gems := {}
 var course
+var flight
+var dive
+var city
+const City = preload("res://scripts/city.gd")
+const Dive = preload("res://scripts/dive.gd")
+const Flight = preload("res://scripts/flight.gd")
 var level_width := 4800.0
 var celebration_time := 0.0
 var hearts := 3
@@ -93,20 +99,20 @@ func _ready() -> void:
 	show_title()
 
 func setup_input() -> void:
-	var actions := {"left": [KEY_A, KEY_LEFT], "right": [KEY_D, KEY_RIGHT], "jump": [KEY_SPACE, KEY_W, KEY_UP], "run": [KEY_SHIFT, KEY_X], "fire": [KEY_J, KEY_C], "pause": [KEY_ESCAPE, KEY_P], "restart": [KEY_R], "fullscreen": [KEY_F11]}
+	var actions := {"fly_up": [KEY_W, KEY_UP], "fly_down": [KEY_S, KEY_DOWN], "left": [KEY_A, KEY_LEFT], "right": [KEY_D, KEY_RIGHT], "jump": [KEY_SPACE, KEY_W, KEY_UP], "run": [KEY_SHIFT, KEY_X], "fire": [KEY_J, KEY_C], "pause": [KEY_ESCAPE, KEY_P], "restart": [KEY_R], "fullscreen": [KEY_F11]}
 	for action in actions:
 		InputMap.add_action(action, 0.22)
 		for code in actions[action]:
 			var e := InputEventKey.new()
 			e.physical_keycode = code
 			InputMap.action_add_event(action, e)
-	for pair in [["ui_accept", JOY_BUTTON_A], ["ui_cancel", JOY_BUTTON_B], ["left", JOY_BUTTON_DPAD_LEFT], ["right", JOY_BUTTON_DPAD_RIGHT], ["jump", JOY_BUTTON_A], ["run", JOY_BUTTON_X], ["fire", JOY_BUTTON_RIGHT_SHOULDER], ["pause", JOY_BUTTON_START]]:
+	for pair in [["fly_up", JOY_BUTTON_DPAD_UP], ["fly_down", JOY_BUTTON_DPAD_DOWN], ["ui_accept", JOY_BUTTON_A], ["ui_cancel", JOY_BUTTON_B], ["left", JOY_BUTTON_DPAD_LEFT], ["right", JOY_BUTTON_DPAD_RIGHT], ["jump", JOY_BUTTON_A], ["run", JOY_BUTTON_X], ["fire", JOY_BUTTON_RIGHT_SHOULDER], ["pause", JOY_BUTTON_START]]:
 		var e := InputEventJoypadButton.new()
 		e.button_index = pair[1]
 		InputMap.action_add_event(pair[0], e)
-	for pair in [["left", -1.0], ["right", 1.0]]:
+	for pair in [["left", -1.0, JOY_AXIS_LEFT_X], ["right", 1.0, JOY_AXIS_LEFT_X], ["fly_up", -1.0, JOY_AXIS_LEFT_Y], ["fly_down", 1.0, JOY_AXIS_LEFT_Y]]:
 		var e := InputEventJoypadMotion.new()
-		e.axis = JOY_AXIS_LEFT_X
+		e.axis = pair[2]
 		e.axis_value = pair[1]
 		InputMap.action_add_event(pair[0], e)
 
@@ -143,8 +149,8 @@ func load_progress() -> void:
 		lives = clampi(int(cfg.get_value("game", "lives", 3)), 0, 3)
 		banked_trails = cfg.get_value("game", "banked_trails", {})
 		var schema := int(cfg.get_value("game", "schema", 1))
-		if schema < 3 and completed:
-			unlocked = maxi(unlocked, 8 if schema == 2 else 3)
+		if schema < 6 and completed:
+			unlocked = maxi(unlocked, int({1: 3, 2: 8, 3: 13, 4: 18, 5: 23}.get(schema, 3)))
 			completed = false
 		var stored_gems = cfg.get_value("game", "best_gems", {})
 		best_gems = stored_gems if stored_gems is Dictionary else {}
@@ -159,7 +165,7 @@ func load_progress() -> void:
 func save_progress() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("ui", "language", language)
-	cfg.set_value("game", "schema", 3)
+	cfg.set_value("game", "schema", 6)
 	cfg.set_value("game", "total_coins", total_coins)
 	cfg.set_value("game", "total_gems", total_gems)
 	cfg.set_value("game", "banked_trails", banked_trails)
@@ -255,7 +261,7 @@ func show_title() -> void:
 	margin.add_child(column)
 	column.add_child(label("A LITTLE ADVENTURE, A BIG BLUE SKY", 18, Color("426e64")))
 	column.add_child(label("Cloudberry\nRun", 60))
-	column.add_child(label("Thirteen trails. A pocketful of sunshine.", 24))
+	column.add_child(label("Twenty-eight trails. A pocketful of sunshine.", 24))
 	var gap := Control.new()
 	gap.custom_minimum_size.y = 10
 	column.add_child(gap)
@@ -279,22 +285,37 @@ func show_title() -> void:
 func show_levels() -> void:
 	menu_back = show_title
 	var v := panel("Pick your trail", "Three hidden gems on every trail.")
+	v.add_theme_constant_override("separation", 8)
 	var grid := GridContainer.new()
-	grid.columns = 3
+	grid.columns = 4
 	grid.add_theme_constant_override("h_separation", 16)
-	grid.add_theme_constant_override("v_separation", 10)
-	v.add_child(grid)
+	grid.add_theme_constant_override("v_separation", 7)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(1112, 408)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	v.add_child(scroll)
+	scroll.add_child(grid)
 	var choices: Array[Button] = []
 	for i in range(LEVEL_NAMES.size()):
 		var index := i
 		var status := loc("locked") if i > unlocked else loc("%d/3 gems") % int(best_gems.get(str(i), 0))
 		var b := button("%02d   %s\n%s" % [i + 1, loc(LEVEL_NAMES[i]), status], func(): start_level(index))
-		b.add_theme_font_size_override("font_size", 20)
-		b.custom_minimum_size = Vector2(340, 60)
+		b.add_theme_font_size_override("font_size", 18)
+		for state in ["normal", "hover", "pressed", "focus", "disabled"]:
+			var style := b.get_theme_stylebox(state).duplicate() as StyleBox
+			style.content_margin_top = 7
+			style.content_margin_bottom = 7
+			b.add_theme_stylebox_override(state, style)
+		b.custom_minimum_size = Vector2(260, 54)
 		b.disabled = i > unlocked
 		grid.add_child(b)
 		choices.append(b)
-	choices[mini(unlocked, choices.size() - 1)].grab_focus()
+	var selected := choices[mini(unlocked, choices.size() - 1)]
+	selected.grab_focus()
+	await get_tree().process_frame
+	if is_instance_valid(selected) and selected.is_inside_tree() and selected.has_focus():
+		scroll.ensure_control_visible(selected)
 	v.add_child(button("Back  /  B", show_title))
 
 func show_settings() -> void:
@@ -339,7 +360,7 @@ func toggle_language() -> void:
 
 func show_credits() -> void:
 	menu_back = show_title
-	var v := panel("Made for the joy of jumping", "Cloudberry Run  /  0.3.0")
+	var v := panel("Made for the joy of jumping", "Cloudberry Run  /  0.6.0")
 	v.add_child(label("Art & sound effects  ·  Kenney\nNew Platformer Pack 1.0  ·  CC0\n\nMusic  ·  Mopz\nPlatformer music / lsc_ingame  ·  CC0\n\nBuilt with Godot Engine  ·  MIT\nFull sources and licenses: assets/CREDITS.txt", 20))
 	var b := button("Back to the meadow", show_title)
 	v.add_child(b)
@@ -374,8 +395,32 @@ func build_level(index: int) -> void:
 	shot_cooldown = 0
 	camera_x = 0
 	course = null
+	flight = null
+	dive = null
+	city = null
 	goal_x = 4540
 	level_width = 4800
+	if index >= Levels.FIRST_CITY:
+		city = City.new()
+		city.game = self
+		world.add_child(city)
+		city.build(index - Levels.FIRST_CITY)
+		spawn_player()
+		return
+	if index >= Levels.FIRST_DIVE:
+		dive = Dive.new()
+		dive.game = self
+		world.add_child(dive)
+		dive.build(index - Levels.FIRST_DIVE)
+		spawn_player()
+		return
+	if index >= Levels.FIRST_FLIGHT:
+		flight = Flight.new()
+		flight.game = self
+		world.add_child(flight)
+		flight.build(index - Levels.FIRST_FLIGHT)
+		spawn_player()
+		return
 	if index >= 3:
 		course = Course.new()
 		course.game = self
@@ -486,6 +531,11 @@ func build_hud() -> void:
 	hint_label.position = Vector2(28, 660)
 	hint_label.size = Vector2(1224, 52)
 	hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if level_index >= Levels.FIRST_CITY + 3:
+		for caption in [top, hint_label]:
+			caption.add_theme_color_override("font_color", Color("fff5df"))
+			caption.add_theme_color_override("font_outline_color", Color("243048"))
+			caption.add_theme_constant_override("outline_size", 4)
 	hud.add_child(hint_label)
 
 func show_pause() -> void:
@@ -512,6 +562,9 @@ func respawn() -> void:
 	player.invincible = 1.8
 	hearts = 3
 	if course != null: course.reset_mechanisms()
+	if flight != null: flight.reset_after_respawn()
+	if dive != null: dive.reset_after_respawn()
+	if city != null: city.reset_after_respawn()
 
 func hurt(fall := false) -> void:
 	if (player.invincible > 0 or red_time > 0) and not fall: return
@@ -564,7 +617,7 @@ func finish_level() -> void:
 	if level_index == LEVEL_NAMES.size() - 1:
 		var total := 0
 		for value in best_gems.values(): total += int(value)
-		v.add_child(label(loc("ALL 13 TRAILS COMPLETE  /  Collection: %d / 39 gems") % total, 21))
+		v.add_child(label(loc("ALL 28 TRAILS COMPLETE  /  Collection: %d / 84 gems") % total, 21))
 		celebration_time = 0
 		var celebration := label("WELCOME HOME, CLOUDBERRY!", 26, Color("ba5a72"))
 		v.add_child(celebration)
@@ -612,9 +665,18 @@ func _physics_process(dt: float) -> void:
 	var record: Array = banked_trails.get(str(level_index), [0, 0])
 	hud_label.text = loc("Lives %d  |  %s  |  Coins %d  |  Gems %d") % [lives, "♥".repeat(hearts) + "♡".repeat(3 - hearts), total_coins + maxi(0, coins - int(record[0])), total_gems + maxi(0, gems_collected - int(record[1]))]
 	if red_time > 0: hud_label.text += loc("  |  Red %ds") % ceili(red_time)
-	if blaster: hud_label.text += loc("  |  Fire J / RB")
+	if blaster and (city == null or not city.driving) and (flight == null or not flight.mounted): hud_label.text += loc("  |  Fire J / RB")
 	update_powerups(dt)
-	if elapsed > 12 and course == null:
+	if flight != null:
+		flight.fly(dt)
+		if mode != "playing": return
+	if dive != null:
+		dive.swim(dt)
+		if mode != "playing": return
+	if city != null:
+		city.drive(dt)
+		if mode != "playing": return
+	if elapsed > 12 and course == null and flight == null and dive == null and city == null:
 		hint_label.text = loc("Find the green flag  →      Esc / Start: pause") + (loc("     • Checkpoint saved") if checkpoint_active else "")
 	for item in pickups:
 		if item.taken: continue
@@ -647,12 +709,12 @@ func _physics_process(dt: float) -> void:
 		if mode != "playing": return
 	for mover in movers:
 		mover.node.position = mover.origin + Vector2(sin(clock * 1.5) * 65, 0)
-	if course == null and not checkpoint_active and absf(player.position.x - 2688) < 48 and player.position.y > 450:
+	if course == null and flight == null and dive == null and city == null and not checkpoint_active and absf(player.position.x - 2688) < 48 and player.position.y > 450:
 		checkpoint_active = true
 		checkpoint = Vector2(2688, 520)
 		checkpoint_sprite.texture = tex("Tiles", "flag_green_a")
 		sound("magic")
-	if player.position.x > goal_x and player.position.y > 420 and (course == null or course.can_finish()):
+	if player.position.x > goal_x and player.position.y > 420 and (course == null or course.can_finish()) and (flight == null or flight.landed) and (dive == null or dive.landed) and (city == null or city.arrived):
 		finish_level()
 	update_particles(dt)
 
@@ -703,7 +765,7 @@ func update_powerups(dt: float) -> void:
 		item.node.queue_free()
 		power_items.remove_at(i)
 		sound("magic")
-	if blaster and Input.is_action_pressed("fire") and shot_cooldown <= 0:
+	if blaster and (city == null or not city.driving) and (flight == null or not flight.mounted) and Input.is_action_pressed("fire") and shot_cooldown <= 0:
 		shot_cooldown = 0.28
 		var origin := player.position + Vector2(player.facing * 17, 0)
 		shots.append({"node": sprite("fireball", origin, "Tiles", Vector2(26, 26)), "speed": player.facing * 640, "life": 1.2})
@@ -722,6 +784,8 @@ func update_powerups(dt: float) -> void:
 					defeat(enemy)
 					blocked = true
 					break
+		if not blocked and dive != null:
+			blocked = dive.hit_by_shot(target)
 		if blocked or shot.life <= 0:
 			shot.node.queue_free()
 			shots.remove_at(i)

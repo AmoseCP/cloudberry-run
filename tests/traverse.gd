@@ -8,7 +8,7 @@ func run() -> void:
 	root.add_child(game)
 	await process_frame
 	var failed := false
-	for level in range(game.LEVEL_NAMES.size()):
+	for level in range(game.Levels.FIRST_FLIGHT):
 		game.lives = 3
 		game.start_level(level)
 		Input.action_press("right")

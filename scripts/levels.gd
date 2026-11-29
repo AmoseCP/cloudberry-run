@@ -1,7 +1,10 @@
 extends RefCounted
 # Coordinates: ground/sections use 64 px tiles; shelf heights use pixels.
-const NAMES = ["Meadow postcard", "Amber dunes", "Violet summit", "Windmill heights", "Forest secrets", "Frost pass", "Lava workshop", "Home above the clouds", "Mushroom ravine", "Crimson orchard", "Crystal foundry", "Frozen causeway", "Starlight citadel"]
-const THEMES = ["grass", "sand", "purple", "grass", "grass", "snow", "stone", "purple", "grass", "sand", "stone", "snow", "purple"]
+const FIRST_FLIGHT = 13
+const FIRST_DIVE = 18
+const FIRST_CITY = 23
+const NAMES = ["Meadow postcard", "Amber dunes", "Violet summit", "Windmill heights", "Forest secrets", "Frost pass", "Lava workshop", "Home above the clouds", "Mushroom ravine", "Crimson orchard", "Crystal foundry", "Frozen causeway", "Starlight citadel", "Cloud runway", "Balloon windway", "Bee ridge", "Storm corridor", "Star harbor", "Coral shallows", "Shrimp lagoon", "Crab reef", "Tidal cavern", "Pearl trench", "Sunrise avenue", "Glass towers", "Market ring road", "Neon junction", "Midnight boulevard"]
+const THEMES = ["grass", "sand", "purple", "grass", "grass", "snow", "stone", "purple", "grass", "sand", "stone", "snow", "purple", "grass", "sand", "grass", "stone", "purple", "sand", "sand", "sand", "stone", "purple", "stone", "stone", "stone", "stone", "stone"]
 
 static func course(index: int) -> Dictionary:
 	var courses := [
@@ -74,7 +77,7 @@ static func expansion(chapter: int) -> Dictionary:
 			"signs": [[4, "Frozen causeway"], [8, "Brake before the gap. Fire from solid ground."]] },
 		{ "gaps": [[24, 26], [58, 62], [88, 92]], "bridges": [[58, 5], [88, 5]], "ice": [[49, 56]],
 			"vents": [[36, 0.0], [69, 1.7], [100, 2.4]], "powers": [[8, "grow"], [40, "blaster"], [81, "red"]],
-			"spikes": [29, 46, 83, 102], "signs": [[4, "Starlight citadel"], [55, "Cross before the bridge falls."]] }
+			"spikes": [29, 46, 83, 102], "signs": [[4, "Starlight citadel", "Cloud runway", "Balloon windway", "Bee ridge", "Storm corridor", "Star harbor", "Coral shallows", "Shrimp lagoon", "Crab reef", "Tidal cavern", "Pearl trench", "Sunrise avenue", "Glass towers", "Market ring road", "Neon junction", "Midnight boulevard"], [55, "Cross before the bridge falls."]] }
 	]
 	var data := {
 		"length": 114, "checkpoints": [42, 76], "ice": [], "vents": [], "bridges": [], "lifts": [],
