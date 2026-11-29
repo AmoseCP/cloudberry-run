@@ -293,5 +293,11 @@ const TEXT = {
 	"Offset plates": "错位压板",
 	"Crate and echo": "箱子与残影",
 	"Hall of echoes": "回声大厅",
-	"Tap jump to record and replay. Stand with your echo on both plates.": "按跳跃切换录制与重放，和残影分别站上两块压板。"
+	"Tap jump to record and replay. Stand with your echo on both plates.": "按跳跃切换录制与重放，和残影分别站上两块压板。",
+	"Light the bridge": "照亮桥面",
+	"Lantern fork": "灯影岔路",
+	"Lamp landing": "放灯跳台",
+	"Dark cache": "暗处藏宝",
+	"Lighthouse": "点亮灯塔",
+	"Tap jump to pick up the lamp, then set it on the pedestal.": "按跳跃拿起灯，再把灯放到石座上。"
 }
