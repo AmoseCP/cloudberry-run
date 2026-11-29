@@ -33,6 +33,8 @@ var flight
 var dive
 var city
 var journey
+var expedition
+const ExpeditionRoute = preload("res://scripts/expedition/route.gd")
 const Journey = preload("res://scripts/journey.gd")
 const City = preload("res://scripts/city.gd")
 const Dive = preload("res://scripts/dive.gd")
@@ -156,8 +158,8 @@ func load_progress() -> void:
 		lives = clampi(int(cfg.get_value("game", "lives", 3)), 0, MAX_LIVES)
 		banked_trails = cfg.get_value("game", "banked_trails", {})
 		var schema := int(cfg.get_value("game", "schema", 1))
-		if schema < 7 and completed:
-			unlocked = maxi(unlocked, int({1: 3, 2: 8, 3: 13, 4: 18, 5: 23, 6: 28}.get(schema, 3)))
+		if schema < 8 and completed:
+			unlocked = maxi(unlocked, int({1: 3, 2: 8, 3: 13, 4: 18, 5: 23, 6: 28, 7: 100}.get(schema, 3)))
 			completed = false
 		var stored_gems = cfg.get_value("game", "best_gems", {})
 		best_gems = stored_gems if stored_gems is Dictionary else {}
@@ -174,7 +176,7 @@ func load_progress() -> void:
 func save_progress() -> Error:
 	var cfg := ConfigFile.new()
 	cfg.set_value("ui", "language", language)
-	cfg.set_value("game", "schema", 7)
+	cfg.set_value("game", "schema", 8)
 	cfg.set_value("game", "total_coins", total_coins)
 	cfg.set_value("game", "total_gems", total_gems)
 	cfg.set_value("game", "banked_trails", banked_trails)
@@ -410,8 +412,16 @@ func build_level(index: int) -> void:
 	dive = null
 	city = null
 	journey = null
+	expedition = null
 	goal_x = 4540
 	level_width = 4800
+	if index >= Levels.FIRST_EXPEDITION:
+		expedition = ExpeditionRoute.new()
+		expedition.game = self
+		world.add_child(expedition)
+		expedition.build(index - Levels.FIRST_EXPEDITION)
+		spawn_player()
+		return
 	if index >= Levels.FIRST_CURVES and index < Levels.FIRST_CURVES + 5:
 		city = City.new()
 		city.game = self
@@ -607,6 +617,7 @@ func respawn() -> void:
 	if dive != null: dive.reset_after_respawn()
 	if city != null: city.reset_after_respawn()
 	if journey != null: journey.reset_after_respawn()
+	if expedition != null: expedition.reset_after_respawn()
 
 func hurt(fall := false) -> void:
 	if (player.invincible > 0 or red_time > 0) and not fall: return
@@ -779,7 +790,8 @@ func _physics_process(dt: float) -> void:
 		city.drive(dt)
 		if mode != "playing": return
 	if journey != null: journey.update_route(dt)
-	if elapsed > 12 and course == null and flight == null and dive == null and city == null and journey == null:
+	if expedition != null: expedition.step(dt)
+	if elapsed > 12 and course == null and flight == null and dive == null and city == null and journey == null and expedition == null:
 		hint_label.text = loc("Find the green flag  →      Esc / Start: pause") + (loc("     • Checkpoint saved") if checkpoint_active else "")
 	for item in pickups:
 		if item.taken: continue
@@ -812,12 +824,12 @@ func _physics_process(dt: float) -> void:
 		if mode != "playing": return
 	for mover in movers:
 		mover.node.position = mover.origin + Vector2(sin(clock * 1.5) * 65, 0)
-	if course == null and flight == null and dive == null and city == null and journey == null and not checkpoint_active and absf(player.position.x - 2688) < 48 and player.position.y > 450:
+	if course == null and flight == null and dive == null and city == null and journey == null and expedition == null and not checkpoint_active and absf(player.position.x - 2688) < 48 and player.position.y > 450:
 		checkpoint_active = true
 		checkpoint = Vector2(2688, 520)
 		checkpoint_sprite.texture = tex("Tiles", "flag_green_a")
 		sound("magic")
-	if player.position.x > goal_x and player.position.y > 420 and (course == null or course.can_finish()) and (flight == null or flight.landed) and (dive == null or dive.landed) and (city == null or city.arrived):
+	if player.position.x > goal_x and player.position.y > 420 and (course == null or course.can_finish()) and (flight == null or flight.landed) and (dive == null or dive.landed) and (city == null or city.arrived) and (expedition == null or expedition.complete()):
 		finish_level()
 	update_particles(dt)
 

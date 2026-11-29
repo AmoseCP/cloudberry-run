@@ -220,5 +220,12 @@ const TEXT = {
 	"One life added.": "已增加 1 条命。",
 	"Could not save the exchange.": "兑换未保存，请重试。",
 	"Life limit reached.": "生命已达上限。",
-	"Complete trails to earn more coins and gems.": "完成关卡后，金币和宝石才会入账。"
+	"Complete trails to earn more coins and gems.": "完成关卡后，金币和宝石才会入账。",
+	"Marked wall": "标记攀墙",
+	"Twin walls": "双壁跳跃",
+	"Short ledges": "短墙接力",
+	"Moving shaft": "升降竖井",
+	"Bell tower": "钟楼攀顶",
+	"Jump on yellow walls, then push toward the other wall.": "在黄条墙面按跳跃，并朝对墙方向攀跳。",
+	"Tower ledge reached. Move right to exit.": "到达塔顶，向右离开。"
 }

@@ -11,7 +11,7 @@ func run() -> void:
 	var first: int = game.Levels.FIRST_JOURNEY
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--from="): first = maxi(first, int(arg.trim_prefix("--from=")) - 1)
-	for level in range(first, game.LEVEL_NAMES.size()):
+	for level in range(first, game.Levels.FIRST_EXPEDITION):
 		game.lives = 3
 		game.start_level(level)
 		if game.journey == null: continue

@@ -65,6 +65,7 @@ func run() -> void:
 	if game.dive != null: game.dive.landed = true
 	if game.flight != null: game.flight.landed = true
 	if game.city != null: game.city.arrived = true
+	if game.expedition != null: game.expedition.section = game.expedition.rooms.size()
 	game.player.position = Vector2(game.goal_x + 8, 570)
 	await frames(3)
 	check(game.mode == "won" and game.completed, "Final trail shows campaign completion")
