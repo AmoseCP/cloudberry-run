@@ -76,7 +76,7 @@ func build(spec: Dictionary, theme_: String) -> void:
 		signs.append({"x": sign[0] * 64.0, "text": sign[1]})
 	game.goal_x = (data.length - 4) * 64
 	game.sprite("flag_green_a", Vector2(game.goal_x, 512), "Tiles", Vector2(160, 160))
-	if game.level_index == 7:
+	if game.level_index == game.LEVEL_NAMES.size() - 1:
 		for i in range(3):
 			game.platform(Rect2(game.goal_x + 120 + i * 64, 416 - (64 if i == 1 else 0), 64, 32), "stone")
 			game.sprite("window", Vector2(game.goal_x + 152 + i * 64, 480))
@@ -158,7 +158,7 @@ func _physics_process(dt: float) -> void:
 	if game.mode != "playing": return
 	time += dt
 	if game.level_index == 3: queue_redraw()
-	var player_rect := Rect2(game.player.position - Vector2(14, 23), Vector2(28, 46))
+	var player_rect: Rect2 = game.player.hitbox()
 	for lift in lifts:
 		lift.body.position = lift.origin - Vector2(0, lift.rise * (1 - cos(time * TAU / lift.period)) * 0.5)
 	for i in range(flags.size()):
@@ -242,7 +242,7 @@ func _draw() -> void:
 			draw_rect(Rect2(trunk, Vector2(28, 253)), Color("a08266"))
 			for offset in [Vector2(-50, 0), Vector2(10, -40), Vector2(64, 0)]:
 				draw_circle(trunk + offset, 70, Color("79ae8a"))
-	elif game.level_index == 7:
+	elif game.level_index == game.LEVEL_NAMES.size() - 1:
 		var base := Vector2(game.goal_x + 82, 608)
 		draw_rect(Rect2(base + Vector2(0,-178), Vector2(192,178)), Color("b3b3c6"))
 		for i in range(6):

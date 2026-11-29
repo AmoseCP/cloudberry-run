@@ -11,6 +11,16 @@ var level_index := 0
 var unlocked := 0
 var completed := false
 var coins := 0
+var total_coins := 0
+var total_gems := 0
+var lives := 3
+var banked_trails := {}
+var power_items: Array[Dictionary] = []
+var shots: Array[Dictionary] = []
+var powered_up := false
+var blaster := false
+var red_time := 0.0
+var shot_cooldown := 0.0
 var gems_collected := 0
 var best_gems := {}
 var course
@@ -83,14 +93,14 @@ func _ready() -> void:
 	show_title()
 
 func setup_input() -> void:
-	var actions := {"left": [KEY_A, KEY_LEFT], "right": [KEY_D, KEY_RIGHT], "jump": [KEY_SPACE, KEY_W, KEY_UP], "run": [KEY_SHIFT, KEY_X], "pause": [KEY_ESCAPE, KEY_P], "restart": [KEY_R], "fullscreen": [KEY_F11]}
+	var actions := {"left": [KEY_A, KEY_LEFT], "right": [KEY_D, KEY_RIGHT], "jump": [KEY_SPACE, KEY_W, KEY_UP], "run": [KEY_SHIFT, KEY_X], "fire": [KEY_J, KEY_C], "pause": [KEY_ESCAPE, KEY_P], "restart": [KEY_R], "fullscreen": [KEY_F11]}
 	for action in actions:
 		InputMap.add_action(action, 0.22)
 		for code in actions[action]:
 			var e := InputEventKey.new()
 			e.physical_keycode = code
 			InputMap.action_add_event(action, e)
-	for pair in [["ui_accept", JOY_BUTTON_A], ["ui_cancel", JOY_BUTTON_B], ["left", JOY_BUTTON_DPAD_LEFT], ["right", JOY_BUTTON_DPAD_RIGHT], ["jump", JOY_BUTTON_A], ["run", JOY_BUTTON_X], ["pause", JOY_BUTTON_START]]:
+	for pair in [["ui_accept", JOY_BUTTON_A], ["ui_cancel", JOY_BUTTON_B], ["left", JOY_BUTTON_DPAD_LEFT], ["right", JOY_BUTTON_DPAD_RIGHT], ["jump", JOY_BUTTON_A], ["run", JOY_BUTTON_X], ["fire", JOY_BUTTON_RIGHT_SHOULDER], ["pause", JOY_BUTTON_START]]:
 		var e := InputEventJoypadButton.new()
 		e.button_index = pair[1]
 		InputMap.action_add_event(pair[0], e)
@@ -128,18 +138,32 @@ func load_progress() -> void:
 		language = "en" if cfg.get_value("ui", "language", "zh_CN") == "en" else "zh_CN"
 		unlocked = clampi(int(cfg.get_value("game", "unlocked", 0)), 0, LEVEL_NAMES.size() - 1)
 		completed = bool(cfg.get_value("game", "completed", false))
-		if int(cfg.get_value("game", "schema", 1)) < 2 and completed:
-			unlocked = maxi(unlocked, 3)
+		total_coins = int(cfg.get_value("game", "total_coins", 0))
+		total_gems = int(cfg.get_value("game", "total_gems", 0))
+		lives = clampi(int(cfg.get_value("game", "lives", 3)), 0, 3)
+		banked_trails = cfg.get_value("game", "banked_trails", {})
+		var schema := int(cfg.get_value("game", "schema", 1))
+		if schema < 3 and completed:
+			unlocked = maxi(unlocked, 8 if schema == 2 else 3)
 			completed = false
 		var stored_gems = cfg.get_value("game", "best_gems", {})
 		best_gems = stored_gems if stored_gems is Dictionary else {}
+		if schema < 3:
+			for trail in best_gems:
+				var gems := clampi(int(best_gems[trail]), 0, 3)
+				banked_trails[str(trail)] = [0, gems]
+				total_gems += gems
 		music_volume = clampf(float(cfg.get_value("audio", "music", 0.55)), 0, 1)
 		effects_volume = clampf(float(cfg.get_value("audio", "effects", 0.8)), 0, 1)
 
 func save_progress() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("ui", "language", language)
-	cfg.set_value("game", "schema", 2)
+	cfg.set_value("game", "schema", 3)
+	cfg.set_value("game", "total_coins", total_coins)
+	cfg.set_value("game", "total_gems", total_gems)
+	cfg.set_value("game", "banked_trails", banked_trails)
+	cfg.set_value("game", "lives", lives)
 	cfg.set_value("game", "best_gems", best_gems)
 	cfg.set_value("game", "unlocked", unlocked)
 	cfg.set_value("game", "completed", completed)
@@ -231,7 +255,7 @@ func show_title() -> void:
 	margin.add_child(column)
 	column.add_child(label("A LITTLE ADVENTURE, A BIG BLUE SKY", 18, Color("426e64")))
 	column.add_child(label("Cloudberry\nRun", 60))
-	column.add_child(label("Eight trails. A pocketful of sunshine.", 24))
+	column.add_child(label("Thirteen trails. A pocketful of sunshine.", 24))
 	var gap := Control.new()
 	gap.custom_minimum_size.y = 10
 	column.add_child(gap)
@@ -254,9 +278,9 @@ func show_title() -> void:
 
 func show_levels() -> void:
 	menu_back = show_title
-	var v := panel("Pick your trail", "Eight postcards. Three hidden gems on every trail.")
+	var v := panel("Pick your trail", "Three hidden gems on every trail.")
 	var grid := GridContainer.new()
-	grid.columns = 2
+	grid.columns = 3
 	grid.add_theme_constant_override("h_separation", 16)
 	grid.add_theme_constant_override("v_separation", 10)
 	v.add_child(grid)
@@ -266,7 +290,7 @@ func show_levels() -> void:
 		var status := loc("locked") if i > unlocked else loc("%d/3 gems") % int(best_gems.get(str(i), 0))
 		var b := button("%02d   %s\n%s" % [i + 1, loc(LEVEL_NAMES[i]), status], func(): start_level(index))
 		b.add_theme_font_size_override("font_size", 20)
-		b.custom_minimum_size = Vector2(370, 70)
+		b.custom_minimum_size = Vector2(340, 60)
 		b.disabled = i > unlocked
 		grid.add_child(b)
 		choices.append(b)
@@ -278,7 +302,8 @@ func show_settings() -> void:
 		menu_back = show_pause if mode == "paused" else show_title
 	mode = "settings"
 	var v := panel("Settings", "Keyboard + gamepad, from the first screen to the last.")
-	v.add_child(label("Move   A / D · arrows · left stick / D-pad\nJump   Space / W · A     (hold for a higher jump)\nRun   Shift / X · X         Pause   Esc / Start\nRestart   R / pause menu      Back   B\nFullscreen   F11 / button below", 19))
+	v.add_child(label("Move   A / D · arrows · left stick / D-pad\nJump   Space / W · A     (hold for a higher jump)\nRun   Shift / X · X         Pause   Esc / Start\nRestart   R / pause menu      Back   B\nFullscreen   F11 / button below", 18))
+	v.add_child(label("Fire    J / C or RB", 18))
 	var language_button := button("语言 / Language    简体中文" if language == "zh_CN" else "Language / 语言    English", toggle_language)
 	language_button.name = "Language"
 	v.add_child(language_button)
@@ -314,13 +339,15 @@ func toggle_language() -> void:
 
 func show_credits() -> void:
 	menu_back = show_title
-	var v := panel("Made for the joy of jumping", "Cloudberry Run  /  0.2.2")
+	var v := panel("Made for the joy of jumping", "Cloudberry Run  /  0.3.0")
 	v.add_child(label("Art & sound effects  ·  Kenney\nNew Platformer Pack 1.0  ·  CC0\n\nMusic  ·  Mopz\nPlatformer music / lsc_ingame  ·  CC0\n\nBuilt with Godot Engine  ·  MIT\nFull sources and licenses: assets/CREDITS.txt", 20))
 	var b := button("Back to the meadow", show_title)
 	v.add_child(b)
 	b.grab_focus()
 
-func start_level(index: int) -> void:
+func start_level(index: int, carry_power := false) -> void:
+	if lives == 0: lives = 3
+	if not carry_power: reset_powers()
 	level_index = index
 	coins = 0
 	gems_collected = 0
@@ -342,6 +369,9 @@ func build_level(index: int) -> void:
 	hazards.clear()
 	movers.clear()
 	particles.clear()
+	power_items.clear()
+	shots.clear()
+	shot_cooldown = 0
 	camera_x = 0
 	course = null
 	goal_x = 4540
@@ -354,6 +384,8 @@ func build_level(index: int) -> void:
 		level_width = spec.length * 64
 		course.build(spec, THEMES[index])
 		spawn_player()
+		for item in spec.get("powers", []):
+			add_power(int(item[0]), item[1])
 		return
 	var gaps: Array = [[18, 19], [39, 40], [58, 59]]
 	if index == 1:
@@ -403,6 +435,10 @@ func build_level(index: int) -> void:
 	sprite("sign_right", Vector2(240, 576))
 	sprite("flag_green_a", Vector2(goal_x, 512), "Tiles", Vector2(160, 160))
 	spawn_player()
+	if index == 0:
+		add_power(5, "grow")
+		add_power(15, "red")
+		add_power(25, "blaster")
 
 func spawn_player() -> void:
 	player = Player.new()
@@ -444,7 +480,7 @@ func build_hud() -> void:
 	hud_label = label("", 23)
 	p.add_child(hud_label)
 	var top := label("%02d / %s" % [level_index + 1, loc(LEVEL_NAMES[level_index]).to_upper()], 20)
-	top.position = Vector2(740, 38)
+	top.position = Vector2(920, 38)
 	hud.add_child(top)
 	hint_label = label("Move  A/D / stick     Jump  Space / A     Run  Shift / X     Pause  Esc / Start", 18)
 	hint_label.position = Vector2(28, 660)
@@ -478,17 +514,39 @@ func respawn() -> void:
 	if course != null: course.reset_mechanisms()
 
 func hurt(fall := false) -> void:
-	if player.invincible > 0 and not fall: return
+	if (player.invincible > 0 or red_time > 0) and not fall: return
+	if powered_up and not fall:
+		powered_up = false
+		player.invincible = 1.6
+		sound("hurt")
+		return
 	hearts -= 1
 	sound("hurt")
 	burst(player.position, Color("f18b93"))
 	if hearts <= 0 or fall:
-		respawn()
+		lives -= 1
+		save_progress()
+		reset_powers()
+		if lives == 0:
+			mode = "game_over"
+			menu_back = show_title
+			var menu := panel("Out of lives", "Retry this trail with three lives.")
+			var retry := button("Play this trail again", func(): lives = 3; start_level(level_index); save_progress())
+			menu.add_child(retry)
+			menu.add_child(button("Main menu", func(): lives = 3; show_title(); save_progress()))
+			retry.grab_focus()
+		else:
+			respawn()
 	else:
 		player.invincible = 1.6
 		player.velocity = Vector2(-player.facing * 220, -280)
 
 func finish_level() -> void:
+	if mode != "playing": return
+	var record: Array = banked_trails.get(str(level_index), [0, 0])
+	total_coins += maxi(0, coins - int(record[0]))
+	total_gems += maxi(0, gems_collected - int(record[1]))
+	banked_trails[str(level_index)] = [maxi(coins, int(record[0])), maxi(gems_collected, int(record[1]))]
 	menu_back = show_title
 	mode = "won"
 	unlocked = maxi(unlocked, mini(level_index + 1, LEVEL_NAMES.size() - 1))
@@ -498,7 +556,7 @@ func finish_level() -> void:
 	sound("magic")
 	var v := panel("A pocketful of sunshine!" if level_index < LEVEL_NAMES.size() - 1 else "Every trail, a little brighter.", loc("TRAIL %02d COMPLETE  ·  %d coins  ·  %02d:%02d") % [level_index + 1, coins, int(elapsed) / 60, int(elapsed) % 60])
 	var b := button("Next trail  →" if level_index < LEVEL_NAMES.size() - 1 else "Back home  →", func():
-		if level_index < LEVEL_NAMES.size() - 1: start_level(level_index + 1)
+		if level_index < LEVEL_NAMES.size() - 1: start_level(level_index + 1, true)
 		else: show_title())
 	v.add_child(b)
 	b.grab_focus()
@@ -506,7 +564,7 @@ func finish_level() -> void:
 	if level_index == LEVEL_NAMES.size() - 1:
 		var total := 0
 		for value in best_gems.values(): total += int(value)
-		v.add_child(label(loc("ALL 8 TRAILS COMPLETE  /  Collection: %d / 24 gems") % total, 21))
+		v.add_child(label(loc("ALL 13 TRAILS COMPLETE  /  Collection: %d / 39 gems") % total, 21))
 		celebration_time = 0
 		var celebration := label("WELCOME HOME, CLOUDBERRY!", 26, Color("ba5a72"))
 		v.add_child(celebration)
@@ -551,7 +609,11 @@ func _physics_process(dt: float) -> void:
 	elapsed += dt
 	camera.position.x = lerpf(camera.position.x, clampf(player.position.x + 160, 640, level_width - 640), 1 - exp(-6 * dt))
 	camera_x = camera.position.x - 640
-	hud_label.text = loc("%s   |   %03d coins   |   %02d:%02d") % ["♥".repeat(hearts) + "♡".repeat(3 - hearts), coins, int(elapsed) / 60, int(elapsed) % 60]
+	var record: Array = banked_trails.get(str(level_index), [0, 0])
+	hud_label.text = loc("Lives %d  |  %s  |  Coins %d  |  Gems %d") % [lives, "♥".repeat(hearts) + "♡".repeat(3 - hearts), total_coins + maxi(0, coins - int(record[0])), total_gems + maxi(0, gems_collected - int(record[1]))]
+	if red_time > 0: hud_label.text += loc("  |  Red %ds") % ceili(red_time)
+	if blaster: hud_label.text += loc("  |  Fire J / RB")
+	update_powerups(dt)
 	if elapsed > 12 and course == null:
 		hint_label.text = loc("Find the green flag  →      Esc / Start: pause") + (loc("     • Checkpoint saved") if checkpoint_active else "")
 	for item in pickups:
@@ -567,22 +629,22 @@ func _physics_process(dt: float) -> void:
 	for enemy in enemies:
 		if not enemy.alive: continue
 		var s: Sprite2D = enemy.node
-		s.position.x += enemy.direction * (80 + mini(level_index, 3) * 18) * dt
+		s.position.x += enemy.direction * (80 + mini(level_index, 3) * 18 + maxi(0, level_index - 7) * 7) * dt
 		if s.position.x < enemy.left: enemy.direction = 1.0
 		if s.position.x > enemy.right: enemy.direction = -1.0
 		s.flip_h = enemy.direction > 0
 		s.texture = tex("Enemies", "slime_normal_walk_a" if int(clock * 7) % 2 == 0 else "slime_normal_walk_b")
-		if absf(player.position.x - s.position.x) < 38 and absf(player.position.y - s.position.y) < 42:
-			if player.velocity.y > 60 and player.position.y < s.position.y - 16:
-				enemy.alive = false
-				s.hide()
+		if player.hitbox().intersects(Rect2(s.position - Vector2(23, 18), Vector2(46, 42))):
+			if red_time > 0:
+				defeat(enemy)
+			elif player.velocity.y > 60 and player.position.y < s.position.y - 16:
+				defeat(enemy)
 				player.velocity.y = -380
-				coins += 2
-				sound("bump")
-				burst(s.position, Color("a7cf8a"))
 			else: hurt()
+			if mode != "playing": return
 	for hazard in hazards:
-		if hazard.intersects(Rect2(player.position - Vector2(14, 23), Vector2(28, 46))): hurt()
+		if hazard.intersects(player.hitbox()): hurt()
+		if mode != "playing": return
 	for mover in movers:
 		mover.node.position = mover.origin + Vector2(sin(clock * 1.5) * 65, 0)
 	if course == null and not checkpoint_active and absf(player.position.x - 2688) < 48 and player.position.y > 450:
@@ -609,3 +671,57 @@ func burst(pos: Vector2, color: Color) -> void:
 func _draw() -> void:
 	for p in particles:
 		draw_circle(p.pos, 4 * p.life / 0.6, p.color)
+
+
+func reset_powers() -> void:
+	powered_up = false
+	blaster = false
+	red_time = 0.0
+
+func add_power(tile: int, kind: String) -> void:
+	var art := {"grow": "mushroom_red", "red": "star", "blaster": "gem_blue"}
+	var pos := Vector2(tile * 64 + 32, 558)
+	power_items.append({"node": sprite(art[kind], pos), "kind": kind})
+
+func defeat(enemy: Dictionary) -> void:
+	enemy.alive = false
+	enemy.node.hide()
+	coins += 2
+	sound("bump")
+	burst(enemy.node.position, Color("a7cf8a"))
+
+func update_powerups(dt: float) -> void:
+	red_time = maxf(0, red_time - dt)
+	shot_cooldown = maxf(0, shot_cooldown - dt)
+	for i in range(power_items.size() - 1, -1, -1):
+		var item := power_items[i]
+		if player.position.distance_to(item.node.position) > 42: continue
+		match item.kind:
+			"grow": powered_up = true
+			"red": red_time = 10
+			"blaster": blaster = true
+		item.node.queue_free()
+		power_items.remove_at(i)
+		sound("magic")
+	if blaster and Input.is_action_pressed("fire") and shot_cooldown <= 0:
+		shot_cooldown = 0.28
+		var origin := player.position + Vector2(player.facing * 17, 0)
+		shots.append({"node": sprite("fireball", origin, "Tiles", Vector2(26, 26)), "speed": player.facing * 640, "life": 1.2})
+		sound("throw")
+	for i in range(shots.size() - 1, -1, -1):
+		var shot := shots[i]
+		var origin: Vector2 = shot.node.position
+		var target := origin + Vector2(shot.speed * dt, 0)
+		var query := PhysicsRayQueryParameters2D.create(origin, target, 1)
+		var blocked := not world.get_world_2d().direct_space_state.intersect_ray(query).is_empty()
+		shot.node.position = target
+		shot.life -= dt
+		if not blocked:
+			for enemy in enemies:
+				if enemy.alive and target.distance_to(enemy.node.position) < 31:
+					defeat(enemy)
+					blocked = true
+					break
+		if blocked or shot.life <= 0:
+			shot.node.queue_free()
+			shots.remove_at(i)

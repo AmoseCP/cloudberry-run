@@ -1,7 +1,7 @@
 extends RefCounted
 # Coordinates: ground/sections use 64 px tiles; shelf heights use pixels.
-const NAMES = ["Meadow postcard", "Amber dunes", "Violet summit", "Windmill heights", "Forest secrets", "Frost pass", "Lava workshop", "Home above the clouds"]
-const THEMES = ["grass", "sand", "purple", "grass", "grass", "snow", "stone", "purple"]
+const NAMES = ["Meadow postcard", "Amber dunes", "Violet summit", "Windmill heights", "Forest secrets", "Frost pass", "Lava workshop", "Home above the clouds", "Mushroom ravine", "Crimson orchard", "Crystal foundry", "Frozen causeway", "Starlight citadel"]
+const THEMES = ["grass", "sand", "purple", "grass", "grass", "snow", "stone", "purple", "grass", "sand", "stone", "snow", "purple"]
 
 static func course(index: int) -> Dictionary:
 	var courses := [
@@ -58,4 +58,34 @@ static func course(index: int) -> Dictionary:
 			"signs": [[4, "HOME ABOVE THE CLOUDS\nOne last trail. Bring your best jumps!"], [77, "A KEY AMONG THE CLOUDS\nTake the upper path, then drop right."], [136, "THE FINAL CROSSING\nBridges, fire, and a home in the sky."]]
 		}
 	]
-	return courses[index - 3].duplicate(true)
+	return courses[index - 3] if index < 8 else expansion(index - 8)
+
+static func expansion(chapter: int) -> Dictionary:
+	var layouts := [
+		{ "gaps": [[25, 26], [59, 61], [92, 94]], "powers": [[8, "grow"], [72, "grow"]], "spikes": [46, 81, 98],
+			"signs": [[4, "Mushroom ravine"], [7, "A mushroom makes you bigger and absorbs one hit."]] },
+		{ "gaps": [[30, 31], [60, 62], [93, 95]], "powers": [[8, "red"], [52, "red"], [87, "grow"]], "spikes": [25, 69, 101],
+			"signs": [[4, "Crimson orchard"], [7, "Red star: touch enemies to defeat them for ten seconds."]] },
+		{ "gaps": [[28, 30], [58, 62], [90, 92]], "bridges": [[58, 5]], "vents": [[37, 0.0], [83, 2.0]],
+			"powers": [[8, "blaster"], [74, "blaster"]], "spikes": [49, 97],
+			"signs": [[4, "Crystal foundry"], [7, "Blue crystal: press J or RB to fire."]] },
+		{ "gaps": [[26, 28], [58, 60], [89, 93]], "bridges": [[89, 5]], "ice": [[10, 24], [51, 58], [83, 89]],
+			"vents": [[68, 0.0]], "powers": [[8, "grow"], [38, "blaster"], [79, "red"]], "spikes": [34, 48, 99],
+			"signs": [[4, "Frozen causeway"], [8, "Brake before the gap. Fire from solid ground."]] },
+		{ "gaps": [[24, 26], [58, 62], [88, 92]], "bridges": [[58, 5], [88, 5]], "ice": [[49, 56]],
+			"vents": [[36, 0.0], [69, 1.7], [100, 2.4]], "powers": [[8, "grow"], [40, "blaster"], [81, "red"]],
+			"spikes": [29, 46, 83, 102], "signs": [[4, "Starlight citadel"], [55, "Cross before the bridge falls."]] }
+	]
+	var data := {
+		"length": 114, "checkpoints": [42, 76], "ice": [], "vents": [], "bridges": [], "lifts": [],
+		"shelves": [[12, 528, 3], [16, 448, 3], [32, 528, 3], [36, 448, 3], [64, 528, 3], [68, 448, 3]],
+		"gems": [[17, 406], [37, 406], [69, 406]],
+		"enemies": [[20, 18, 23], [39, 38, 40], [53, 51, 55], [72, 70, 73], [86, 84, 87], [105, 104, 108]]
+	}
+	data.merge(layouts[chapter], true)
+	if chapter == 0: data.enemies[0] = [17, 15, 19]
+	# Move the middle bonus route clear of the second approach in each layout.
+	data.shelves[2][0] += chapter
+	data.shelves[3][0] += chapter
+	data.gems[1][0] += chapter
+	return data

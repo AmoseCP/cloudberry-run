@@ -10,7 +10,7 @@ func _draw() -> void:
 	var sy := view.y / 720.0
 	draw_set_transform(Vector2.ZERO, 0, Vector2(sx, sy))
 	var theme_index: int = game.level_index if game.mode != "menu" else 0
-	var palettes := [0, 1, 2, 0, 3, 4, 5, 2]
+	var palettes := [0, 1, 2, 0, 3, 4, 5, 2, 3, 1, 5, 4, 2]
 	theme_index = palettes[theme_index]
 	var skies := [Color("d9efed"), Color("f8e7c4"), Color("d9dcef"), Color("dce9cb"), Color("e4f4fb"), Color("edc5b2")]
 	draw_rect(Rect2(0, 0, 1280, 720), skies[theme_index])

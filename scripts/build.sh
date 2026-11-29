@@ -13,6 +13,7 @@ mkdir -p builds/windows
 "$GODOT_BIN" --headless --path . --fixed-fps 60 --script tests/traverse.gd -- --test
 "$GODOT_BIN" --headless --path . --fixed-fps 60 --script tests/bonus_routes.gd -- --test
 "$GODOT_BIN" --headless --path . --script tests/mechanisms.gd -- --test
+"$GODOT_BIN" --headless --path . --fixed-fps 60 --script tests/powerups.gd -- --test
 "$GODOT_BIN" --headless --path . --export-release macOS
 "$GODOT_BIN" --headless --path . --export-release Windows
 python3 tests/verify_branding.py

@@ -21,6 +21,7 @@ func run() -> void:
 	check(game.music.playing, "Music playback starts")
 	check(InputMap.action_get_events("jump").size() == 4, "Keyboard and controller jump mapped")
 	for level in range(3):
+		game.lives = 3
 		game.start_level(level)
 		await frames(35)
 		check(game.player.is_on_floor(), "Level %d spawn lands on solid ground" % level)
@@ -69,7 +70,8 @@ func run() -> void:
 	legacy.save(game.save_path)
 	game.load_progress()
 	check(game.unlocked == 3 and not game.completed, "Legacy completion unlocks Windmill heights")
-	for level in range(3, 8):
+	for level in range(3, game.LEVEL_NAMES.size()):
+		game.lives = 3
 		game.start_level(level)
 		check(game.pickups.filter(func(item): return item.gem).size() == 3, "Three gems in trail %d" % (level + 1))
 		for flag in game.course.flags:

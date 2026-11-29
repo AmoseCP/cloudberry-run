@@ -9,9 +9,11 @@ func run() -> void:
 	await process_frame
 	var failed := false
 	for level in range(game.LEVEL_NAMES.size()):
+		game.lives = 3
 		game.start_level(level)
 		Input.action_press("right")
 		Input.action_press("run")
+		Input.action_press("fire")
 		var steps := 0
 		var stuck := 0
 		var furthest := 0.0
@@ -25,7 +27,7 @@ func run() -> void:
 			else: stuck += 1
 			if stuck > 900: break
 			if p.is_on_floor():
-				var origin: Vector2 = p.position + Vector2(105, 0)
+				var origin: Vector2 = p.position + Vector2(80 if level >= 8 else 105, 0)
 				var query := PhysicsRayQueryParameters2D.create(origin, origin + Vector2(0, 250), 1)
 				var should_jump: bool = p.get_world_2d().direct_space_state.intersect_ray(query).is_empty()
 				if game.course != null and game.course.key_node != null and not game.course.has_key:
@@ -45,6 +47,7 @@ func run() -> void:
 				Input.action_release("jump")
 		Input.action_release("right")
 		Input.action_release("run")
+		Input.action_release("fire")
 		Input.action_release("jump")
 		print("TRAVERSE ", level, " completed=", game.mode == "won", " furthest=", furthest, " steps=", steps)
 		if game.mode != "won": failed = true

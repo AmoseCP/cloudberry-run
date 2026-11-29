@@ -7,6 +7,7 @@ var invincible := 0.0
 var anim := 0.0
 var sprite: Sprite2D
 var facing := 1.0
+var body_shape: CollisionShape2D
 
 func _ready() -> void:
 	collision_layer = 2
@@ -16,6 +17,7 @@ func _ready() -> void:
 	rect.size = Vector2(30, 48)
 	shape.shape = rect
 	add_child(shape)
+	body_shape = shape
 	sprite = Sprite2D.new()
 	sprite.scale = Vector2(0.6, 0.6)
 	sprite.position.y = -12
@@ -30,6 +32,12 @@ func _physics_process(dt: float) -> void:
 	if game.mode != "playing":
 		return
 	anim += dt
+	var size := Vector2(40, 64) if game.powered_up else Vector2(30, 48)
+	body_shape.shape.size = size
+	body_shape.position.y = (48 - size.y) / 2
+	sprite.scale = Vector2.ONE * (0.8 if game.powered_up else 0.6)
+	sprite.position.y = -24 if game.powered_up else -12
+	sprite.modulate = Color(1, 0.29, 0.33) if game.red_time > 0 else Color.WHITE
 	invincible = maxf(0, invincible - dt)
 	coyote = 0.12 if is_on_floor() else maxf(0, coyote - dt)
 	buffered = maxf(0, buffered - dt)
@@ -61,3 +69,7 @@ func _physics_process(dt: float) -> void:
 	sprite.modulate.a = 0.4 if invincible > 0 and int(anim * 16) % 2 == 0 else 1.0
 	if position.y > 850:
 		game.hurt(true)
+
+func hitbox() -> Rect2:
+	var size: Vector2 = body_shape.shape.size
+	return Rect2(position + body_shape.position - size / 2, size)
