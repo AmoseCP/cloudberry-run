@@ -1,4 +1,4 @@
-# 云莓快跑 / Cloudberry Run · 0.7.0
+# 云莓快跑 / Cloudberry Run · 0.7.1
 
 使用本地 **Godot 4.7.2 stable** 制作的原创横版跳跃游戏。100 个关卡，包括风车高地、森林秘径、冰霜山口、熔岩工坊和云端归途；金币与宝石、踩敌、尖刺、移动平台、检查点、通关解锁、背景音乐和音效。默认简体中文，在主菜单或暂停菜单的「设置」中可切换 English，选择会自动保存。
 
@@ -6,13 +6,13 @@
 
 ## 下载与启动
 
-下方链接指向目前对外发布的 v0.3.0。v0.7.0 可通过本地构建和试玩。
+下方链接指向 v0.7.1 平台构建。
 
 | 平台 | 运行方法 |
 |---|---|
-| [Windows PC / Windows 掌机](https://github.com/AmoseCP/cloudberry-run/releases/download/v0.3.0/CloudberryRun-Windows.zip) | 解压并运行 `CloudberryRun.exe`。掌机切到手柄模式，用十字键选择、A 确认、B 返回。 |
-| [macOS](https://github.com/AmoseCP/cloudberry-run/releases/download/v0.3.0/CloudberryRun-macOS.zip) | 解压并打开应用。支持 Apple Silicon 和 Intel，采用本地签名，未经过 Apple 公证。 |
-| [浏览器版](https://github.com/AmoseCP/cloudberry-run/releases/download/v0.3.0/CloudberryRun-Web.zip) | 解压，在含 `index.html` 的目录运行 `python3 -m http.server 8765 --bind 127.0.0.1`，用浏览器打开 `http://127.0.0.1:8765/`。 |
+| [Windows PC / Windows 掌机](https://github.com/AmoseCP/cloudberry-run/releases/download/v0.7.1/CloudberryRun-Windows.zip) | 解压并运行 `CloudberryRun.exe`。掌机切到手柄模式，用十字键选择、A 确认、B 返回。 |
+| [macOS](https://github.com/AmoseCP/cloudberry-run/releases/download/v0.7.1/CloudberryRun-macOS.zip) | 解压并打开应用。支持 Apple Silicon 和 Intel，采用本地签名，未经过 Apple 公证。 |
+| [浏览器版](https://github.com/AmoseCP/cloudberry-run/releases/download/v0.7.1/CloudberryRun-Web.zip) | 解压，在含 `index.html` 的目录运行 `python3 -m http.server 8765 --bind 127.0.0.1`，用浏览器打开 `http://127.0.0.1:8765/`。 |
 
 - Steam Deck：使用 Windows 包，在桌面模式将 EXE 添加为非 Steam 游戏，设置兼容工具 Proton，再从游戏模式启动。当前没有 Linux 原生包，Proton 和实际手柄设备尚未实测。
 
@@ -77,6 +77,10 @@
 第 29–100 关按五关一批扩展。弹簧和气流可以跨谷，传送带会改变落脚位置，磁轨和编号开关需要在正确的位置按上方向。后段会回到驾驶、飞行和游泳玩法，加入急弯、风切变、维修点与上下水流。第 100 关的冲刺会单独计时。[查看完整章节与机制清单](docs/ROADMAP-100.md)
 
 已通关第 28 关的旧版存档会解锁第 29 关。可以在选关菜单用方向键或手柄滚动到已解锁章节。
+
+### 兑换生命
+
+暂停后选择「兑换生命」。每条额外生命需要 **50 金币**或 **5 宝石**，最多持有 **9 条命**。兑换使用已通关入账的余额，累计收集纪录保留。生命用完时也可以兑换，再从本关最近的检查点继续。余额和剩余生命会自动保存。
 
 ### 操作
 

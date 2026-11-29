@@ -13,6 +13,11 @@ var completed := false
 var coins := 0
 var total_coins := 0
 var total_gems := 0
+const COINS_PER_LIFE := 50
+const GEMS_PER_LIFE := 5
+const MAX_LIVES := 9
+var coins_spent := 0
+var gems_spent := 0
 var lives := 3
 var banked_trails := {}
 var power_items: Array[Dictionary] = []
@@ -148,7 +153,7 @@ func load_progress() -> void:
 		completed = bool(cfg.get_value("game", "completed", false))
 		total_coins = int(cfg.get_value("game", "total_coins", 0))
 		total_gems = int(cfg.get_value("game", "total_gems", 0))
-		lives = clampi(int(cfg.get_value("game", "lives", 3)), 0, 3)
+		lives = clampi(int(cfg.get_value("game", "lives", 3)), 0, MAX_LIVES)
 		banked_trails = cfg.get_value("game", "banked_trails", {})
 		var schema := int(cfg.get_value("game", "schema", 1))
 		if schema < 7 and completed:
@@ -161,10 +166,12 @@ func load_progress() -> void:
 				var gems := clampi(int(best_gems[trail]), 0, 3)
 				banked_trails[str(trail)] = [0, gems]
 				total_gems += gems
+		coins_spent = clampi(int(cfg.get_value("economy", "coins_spent", 0)), 0, total_coins)
+		gems_spent = clampi(int(cfg.get_value("economy", "gems_spent", 0)), 0, total_gems)
 		music_volume = clampf(float(cfg.get_value("audio", "music", 0.55)), 0, 1)
 		effects_volume = clampf(float(cfg.get_value("audio", "effects", 0.8)), 0, 1)
 
-func save_progress() -> void:
+func save_progress() -> Error:
 	var cfg := ConfigFile.new()
 	cfg.set_value("ui", "language", language)
 	cfg.set_value("game", "schema", 7)
@@ -172,12 +179,14 @@ func save_progress() -> void:
 	cfg.set_value("game", "total_gems", total_gems)
 	cfg.set_value("game", "banked_trails", banked_trails)
 	cfg.set_value("game", "lives", lives)
+	cfg.set_value("economy", "coins_spent", coins_spent)
+	cfg.set_value("economy", "gems_spent", gems_spent)
 	cfg.set_value("game", "best_gems", best_gems)
 	cfg.set_value("game", "unlocked", unlocked)
 	cfg.set_value("game", "completed", completed)
 	cfg.set_value("audio", "music", music_volume)
 	cfg.set_value("audio", "effects", effects_volume)
-	cfg.save(save_path)
+	return cfg.save(save_path)
 
 func box(color: Color, radius := 20) -> StyleBoxFlat:
 	var b := StyleBoxFlat.new()
@@ -362,7 +371,7 @@ func toggle_language() -> void:
 
 func show_credits() -> void:
 	menu_back = show_title
-	var v := panel("Made for the joy of jumping", "Cloudberry Run  /  0.7.0")
+	var v := panel("Made for the joy of jumping", "Cloudberry Run  /  0.7.1")
 	v.add_child(label("Art & sound effects  ·  Kenney\nNew Platformer Pack 1.0  ·  CC0\n\nMusic  ·  Mopz\nPlatformer music / lsc_ingame  ·  CC0\n\nBuilt with Godot Engine  ·  MIT\nFull sources and licenses: assets/CREDITS.txt", 20))
 	var b := button("Back to the meadow", show_title)
 	v.add_child(b)
@@ -577,6 +586,7 @@ func show_pause() -> void:
 	v.add_child(b)
 	b.grab_focus()
 	v.add_child(button("Restart from checkpoint", func(): respawn(); resume()))
+	v.add_child(button("Exchange lives", func(): show_life_exchange(false)))
 	v.add_child(button("Settings", show_settings))
 	v.add_child(button("Trail selection", func(): mode = "menu"; show_levels()))
 	v.add_child(button("Main menu", show_title))
@@ -613,18 +623,76 @@ func hurt(fall := false) -> void:
 		save_progress()
 		reset_powers()
 		if lives == 0:
-			mode = "game_over"
-			menu_back = show_title
-			var menu := panel("Out of lives", "Retry this trail with three lives.")
-			var retry := button("Play this trail again", func(): lives = 3; start_level(level_index); save_progress())
-			menu.add_child(retry)
-			menu.add_child(button("Main menu", func(): lives = 3; show_title(); save_progress()))
-			retry.grab_focus()
+			show_game_over()
 		else:
 			respawn()
 	else:
 		player.invincible = 1.6
 		player.velocity = Vector2(-player.facing * 220, -280)
+
+func show_game_over() -> void:
+	mode = "game_over"
+	menu_back = show_title
+	var menu := panel("Out of lives", "Exchange a life to continue from the checkpoint.")
+	var retry := button("Play this trail again", func(): lives = 3; start_level(level_index); save_progress())
+	menu.add_child(button("Exchange lives", func(): show_life_exchange(true)))
+	menu.add_child(retry)
+	menu.add_child(button("Main menu", func(): lives = 3; show_title(); save_progress()))
+	retry.grab_focus()
+
+func available_coins() -> int:
+	return total_coins - coins_spent
+
+func available_gems() -> int:
+	return total_gems - gems_spent
+
+func show_life_exchange(from_game_over: bool, feedback := "") -> void:
+	mode = "life_exchange"
+	menu_back = show_game_over if from_game_over else show_pause
+	var v := panel("Exchange lives", loc("Lives %d/%d  ·  Available coins %d  ·  Available gems %d") % [lives, MAX_LIVES, available_coins(), available_gems()])
+	for use_gems in [false, true]:
+		var price := GEMS_PER_LIFE if use_gems else COINS_PER_LIFE
+		var text_ := loc("Spend %d gems for 1 life" if use_gems else "Spend %d coins for 1 life") % price
+		var purchase := button(text_, func():
+			if not exchange_life(use_gems):
+				show_life_exchange(from_game_over, "Could not save the exchange.")
+			elif from_game_over:
+				respawn()
+				resume()
+			else:
+				show_life_exchange(false, "One life added."))
+		purchase.disabled = lives >= MAX_LIVES or (available_gems() if use_gems else available_coins()) < price
+		v.add_child(purchase)
+		if not purchase.disabled and get_viewport().gui_get_focus_owner() == null:
+			purchase.grab_focus()
+	if lives >= MAX_LIVES:
+		v.add_child(label("Life limit reached.", 19))
+	elif feedback != "":
+		v.add_child(label(feedback, 19))
+	elif available_coins() < COINS_PER_LIFE and available_gems() < GEMS_PER_LIFE:
+		v.add_child(label("Complete trails to earn more coins and gems.", 19))
+	var back := button("Back  /  B", menu_back)
+	v.add_child(back)
+	if get_viewport().gui_get_focus_owner() == null:
+		back.grab_focus()
+
+func exchange_life(use_gems: bool) -> bool:
+	if lives >= MAX_LIVES: return false
+	if use_gems:
+		if available_gems() < GEMS_PER_LIFE: return false
+		gems_spent += GEMS_PER_LIFE
+	else:
+		if available_coins() < COINS_PER_LIFE: return false
+		coins_spent += COINS_PER_LIFE
+	lives += 1
+	if save_progress() != OK:
+		lives -= 1
+		if use_gems: gems_spent -= GEMS_PER_LIFE
+		else: coins_spent -= COINS_PER_LIFE
+		return false
+	sound("magic")
+	return true
+
 
 func finish_level() -> void:
 	if mode != "playing": return

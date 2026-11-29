@@ -20,7 +20,7 @@ const TEXT = {
 	"Effects volume  ·  ← / →": "音效音量  ·  ← / →",
 	"Toggle fullscreen": "切换全屏",
 	"Made for the joy of jumping": "制作名单",
-	"Cloudberry Run  /  0.7.0": "云莓快跑  /  0.7.0",
+	"Cloudberry Run  /  0.7.1": "云莓快跑  /  0.7.1",
 	"Back to the meadow": "返回主菜单",
 	"Take a breather": "游戏暂停",
 	"Back to the trail": "继续游戏",
@@ -211,5 +211,14 @@ const TEXT = {
 	"Cloudberry homecoming": "云莓归航",
 	"Use the trail mechanisms to reach home.": "利用沿途机关，踏上归途。",
 	"Final sprint: hold run to the flag.": "最后冲刺，按住加速冲向绿旗。",
-	"Final sprint: %.2fs": "最终冲刺用时：%.2f 秒"
+	"Final sprint: %.2fs": "最终冲刺用时：%.2f 秒",
+	"Exchange lives": "兑换生命",
+	"Exchange a life to continue from the checkpoint.": "兑换一条命，从检查点继续。",
+	"Lives %d/%d  ·  Available coins %d  ·  Available gems %d": "生命 %d/%d  ·  可用金币 %d  ·  可用宝石 %d",
+	"Spend %d coins for 1 life": "用 %d 金币兑换 1 条命",
+	"Spend %d gems for 1 life": "用 %d 宝石兑换 1 条命",
+	"One life added.": "已增加 1 条命。",
+	"Could not save the exchange.": "兑换未保存，请重试。",
+	"Life limit reached.": "生命已达上限。",
+	"Complete trails to earn more coins and gems.": "完成关卡后，金币和宝石才会入账。"
 }

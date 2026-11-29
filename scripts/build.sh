@@ -8,6 +8,7 @@ mkdir -p builds/windows
 "$GODOT_BIN" --headless --path . --editor --import --quit
 "$GODOT_BIN" --headless --path . --script tests/smoke.gd -- --test
 "$GODOT_BIN" --headless --path . --script tests/language.gd -- --test
+"$GODOT_BIN" --headless --path . --script tests/life_exchange.gd -- --test
 "$GODOT_BIN" --headless --path . --script tests/handheld.gd -- --test
 "$GODOT_BIN" --headless --path . --fixed-fps 60 --script tests/high_paths.gd -- --test
 "$GODOT_BIN" --headless --path . --fixed-fps 60 --script tests/traverse.gd -- --test
