@@ -317,5 +317,11 @@ const TEXT = {
 	"Dry climbing": "晴日攀爬",
 	"Between squalls": "阵雨间隙",
 	"Storm roof": "风雨天台",
-	"Tap jump at the weather post. Match the next panel before crossing.": "在气象桩旁按跳跃切换晴雨，和下一块路牌一致再通过。"
+	"Tap jump at the weather post. Match the next panel before crossing.": "在气象桩旁按跳跃切换晴雨，和下一块路牌一致再通过。",
+	"Fit the floats": "安装浮筒",
+	"Out of the basin": "驶出水盆",
+	"Choose the kit": "选择机件",
+	"Shore depot": "岸边回收站",
+	"Amphibious rescue": "两栖救援",
+	"Tap jump at a service bay to swap wheels and floats.": "在维修点按跳跃，在轮胎和浮筒之间切换。"
 }
