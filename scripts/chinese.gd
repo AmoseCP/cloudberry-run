@@ -233,5 +233,11 @@ const TEXT = {
 	"Twin rigging": "双桅绳",
 	"High berth": "高处船坞",
 	"Swing bridge": "摆绳吊桥",
-	"Hold up to grab a rope. Swing right and jump to release.": "按住上方向抓绳，向右摆荡后按跳跃松手。"
+	"Hold up to grab a rope. Swing right and jump to release.": "按住上方向抓绳，向右摆荡后按跳跃松手。",
+	"Crate door": "箱机关门",
+	"Loading step": "装卸踏板",
+	"Double plate": "双重压板",
+	"Box yard": "货箱堆场",
+	"Warehouse relay": "仓库接力",
+	"Push every crate onto its plate to open the gate.": "把每个箱子推到压板上，打开出口。"
 }
