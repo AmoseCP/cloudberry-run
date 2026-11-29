@@ -8,7 +8,10 @@ func _initialize() -> void:
 func run() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
-	for level in range(game.Levels.FIRST_JOURNEY, game.LEVEL_NAMES.size()):
+	var first: int = game.Levels.FIRST_JOURNEY
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--from="): first = maxi(first, int(arg.trim_prefix("--from=")) - 1)
+	for level in range(first, game.LEVEL_NAMES.size()):
 		game.lives = 3
 		game.start_level(level)
 		Input.action_press("right")
@@ -23,7 +26,7 @@ func run() -> void:
 					if delta > 28 and delta < 140 and game.journey.beam_phase(i) != 0: safe = false
 				if safe: Input.action_press("right")
 				else: Input.action_release("right")
-			if game.journey.kind in [1, 2]:
+			if game.journey.kind in [1, 2, 5]:
 				var near_wind := false
 				for gate in game.journey.gates:
 					var approach := 34 if game.journey.kind == 1 else 23

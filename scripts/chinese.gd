@@ -152,5 +152,11 @@ const TEXT = {
 	"Amber warning": "黄光预警",
 	"Pulse grid": "脉冲网格",
 	"Reactor exit": "反应堆出口",
-	"Wait for the beam to turn green before crossing.": "等光束指示变绿再通过。"
+	"Wait for the beam to turn green before crossing.": "等光束指示变绿再通过。",
+	"Moon landing": "月面着陆",
+	"Dust crater": "月尘环形山",
+	"Signal ridge": "信号山脊",
+	"Long orbit": "远月轨道",
+	"Quiet outpost": "静默前哨",
+	"Low gravity allows long jumps. Brake before landing.": "低重力可以跳得更远，落地前注意减速。"
 }

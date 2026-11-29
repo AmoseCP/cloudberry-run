@@ -5,6 +5,7 @@ const Wind = preload("res://scripts/chapters/wind.gd")
 const Belts = preload("res://scripts/chapters/belts.gd")
 const Lifts = preload("res://scripts/chapters/lifts.gd")
 const Beams = preload("res://scripts/chapters/beams.gd")
+const Moon = preload("res://scripts/chapters/moon.gd")
 var game: Node
 var variant := 0
 var kind := 0
@@ -21,7 +22,7 @@ var ride_time := 0.0
 func build(index: int) -> void:
 	kind = index / 5
 	variant = index % 5
-	var route: Array = [Springs.ROUTES, Wind.ROUTES, Belts.ROUTES, Lifts.ROUTES, Beams.ROUTES][kind][variant]
+	var route: Array = [Springs.ROUTES, Wind.ROUTES, Belts.ROUTES, Lifts.ROUTES, Beams.ROUTES, Moon.ROUTES][kind][variant]
 	var last: Array = route.back()
 	var length: int = int(last[0]) + int(last[1]) + 22
 	game.level_width = length * 64
@@ -71,6 +72,9 @@ func update_route(dt: float) -> void:
 		return
 	if kind == 4:
 		update_beams(p)
+		return
+	if kind == 5:
+		game.hint_label.text = game.loc("Low gravity allows long jumps. Brake before landing.")
 		return
 	for gate in gates:
 		if p.is_on_floor() and absf(p.position.x - gate.x) < 26 and p.position.y > 550:

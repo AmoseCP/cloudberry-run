@@ -54,7 +54,8 @@ func _physics_process(dt: float) -> void:
 	velocity.x = move_toward(velocity.x, direction * speed, acceleration * dt)
 	if absf(direction) > 0.1:
 		facing = signf(direction)
-	velocity.y = minf(velocity.y + 1450.0 * dt, 880)
+	var gravity := 850.0 if game.journey != null and game.journey.kind == 5 else 1450.0
+	velocity.y = minf(velocity.y + gravity * dt, 880)
 	if buffered > 0 and coyote > 0:
 		velocity.y = -565
 		coyote = 0
