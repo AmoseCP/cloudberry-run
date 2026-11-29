@@ -287,5 +287,11 @@ const TEXT = {
 	"Wiring shortcut": "接线捷径",
 	"Before blackout": "断电之前",
 	"Street lights": "点亮整条街",
-	"Tap up at each relay in order before the power runs out.": "在断电前按顺序靠近继电器，按上方向接通。"
+	"Tap up at each relay in order before the power runs out.": "在断电前按顺序靠近继电器，按上方向接通。",
+	"Echo recorder": "残影录制器",
+	"Walk replay": "行走重放",
+	"Offset plates": "错位压板",
+	"Crate and echo": "箱子与残影",
+	"Hall of echoes": "回声大厅",
+	"Tap jump to record and replay. Stand with your echo on both plates.": "按跳跃切换录制与重放，和残影分别站上两块压板。"
 }
