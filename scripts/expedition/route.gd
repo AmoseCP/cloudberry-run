@@ -8,6 +8,8 @@ var stage := 0
 var section := 0
 var rooms: Array[Rect2] = []
 var active := false
+var practicing := false
+var time_trial := false
 var timer := 0.0
 var elapsed := 0.0
 var difficulty := 0
@@ -23,6 +25,7 @@ var player: CharacterBody2D:
 func build(index: int) -> void:
 	stage = index % 5
 	var script: GDScript = Catalog.CHAPTERS[index / 5]
+	time_trial = script.get_script_constant_map().get("TIMED", false)
 	controller = script.new()
 	controller.route = self
 	var layout: Array = script.LAYOUTS[stage]
@@ -85,6 +88,12 @@ func clear_room() -> void:
 	player.sprite.show()
 	active = false
 	section += 1
+	if practicing:
+		game.show_practice_complete()
+	elif time_trial:
+		var key := str(game.level_index)
+		game.practice_unlocked[key] = maxi(int(game.practice_unlocked.get(key, 0)), mini(section, rooms.size() - 1))
+		game.save_progress()
 	game.sound("magic")
 	queue_redraw()
 
@@ -97,6 +106,14 @@ func reset_after_respawn() -> void:
 	player.sprite.flip_v = false
 	player.sprite.show()
 	queue_redraw()
+
+func start_practice(index: int) -> void:
+	practicing = true
+	section = index
+	safe_x = rooms[index].position.x - 130
+	game.checkpoint = Vector2(safe_x, 520)
+	game.checkpoint_active = true
+	game.respawn()
 
 func complete() -> bool:
 	return section == rooms.size()

@@ -34,6 +34,8 @@ var dive
 var city
 var journey
 var expedition
+var practice_unlocked := {}
+var expedition_times := {}
 const ExpeditionRoute = preload("res://scripts/expedition/route.gd")
 const Journey = preload("res://scripts/journey.gd")
 const City = preload("res://scripts/city.gd")
@@ -168,6 +170,8 @@ func load_progress() -> void:
 				var gems := clampi(int(best_gems[trail]), 0, 3)
 				banked_trails[str(trail)] = [0, gems]
 				total_gems += gems
+		practice_unlocked = cfg.get_value("expedition", "practice", {})
+		expedition_times = cfg.get_value("expedition", "times", {})
 		coins_spent = clampi(int(cfg.get_value("economy", "coins_spent", 0)), 0, total_coins)
 		gems_spent = clampi(int(cfg.get_value("economy", "gems_spent", 0)), 0, total_gems)
 		music_volume = clampf(float(cfg.get_value("audio", "music", 0.55)), 0, 1)
@@ -181,6 +185,8 @@ func save_progress() -> Error:
 	cfg.set_value("game", "total_gems", total_gems)
 	cfg.set_value("game", "banked_trails", banked_trails)
 	cfg.set_value("game", "lives", lives)
+	cfg.set_value("expedition", "practice", practice_unlocked)
+	cfg.set_value("expedition", "times", expedition_times)
 	cfg.set_value("economy", "coins_spent", coins_spent)
 	cfg.set_value("economy", "gems_spent", gems_spent)
 	cfg.set_value("game", "best_gems", best_gems)
@@ -295,9 +301,15 @@ func show_title() -> void:
 	hero.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	overlay.add_child(hero)
 
-func show_levels() -> void:
+func show_levels(page := -1) -> void:
 	menu_back = show_title
-	var v := panel("Pick your trail", "Three hidden gems on every trail.")
+	const PAGE_SIZE := 25
+	var final_page := (LEVEL_NAMES.size() - 1) / PAGE_SIZE
+	var current: int = unlocked / PAGE_SIZE if page < 0 else clampi(page, 0, final_page)
+	var first := current * PAGE_SIZE
+	var end := mini(first + PAGE_SIZE, LEVEL_NAMES.size())
+	var caption := "%d–%d / %d" % [first + 1, end, LEVEL_NAMES.size()]
+	var v := panel("Pick your trail", caption)
 	v.add_theme_constant_override("separation", 8)
 	var grid := GridContainer.new()
 	grid.columns = 4
@@ -310,7 +322,7 @@ func show_levels() -> void:
 	v.add_child(scroll)
 	scroll.add_child(grid)
 	var choices: Array[Button] = []
-	for i in range(LEVEL_NAMES.size()):
+	for i in range(first, end):
 		var index := i
 		var status := loc("locked") if i > unlocked else loc("%d/3 gems") % int(best_gems.get(str(i), 0))
 		var b := button("%02d   %s\n%s" % [i + 1, loc(LEVEL_NAMES[i]), status], func(): start_level(index))
@@ -324,12 +336,25 @@ func show_levels() -> void:
 		b.disabled = i > unlocked
 		grid.add_child(b)
 		choices.append(b)
-	var selected := choices[mini(unlocked, choices.size() - 1)]
-	selected.grab_focus()
-	await get_tree().process_frame
-	if is_instance_valid(selected) and selected.is_inside_tree() and selected.has_focus():
-		scroll.ensure_control_visible(selected)
-	v.add_child(button("Back  /  B", show_title))
+	var navigation := HBoxContainer.new()
+	navigation.add_theme_constant_override("separation", 12)
+	v.add_child(navigation)
+	var previous := button("Previous chapter", func(): show_levels(current - 1))
+	var next := button("Next chapter", func(): show_levels(current + 1))
+	var back := button("Back  /  B", show_title)
+	previous.disabled = current == 0
+	next.disabled = current == final_page
+	for item in [previous, next, back]:
+		item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		navigation.add_child(item)
+	var selected := choices[clampi(unlocked - first, 0, choices.size() - 1)]
+	if selected.disabled:
+		previous.grab_focus()
+	else:
+		selected.grab_focus()
+		await get_tree().process_frame
+		if is_instance_valid(selected) and selected.is_inside_tree() and selected.has_focus():
+			scroll.ensure_control_visible(selected)
 
 func show_settings() -> void:
 	if mode != "settings":
@@ -373,7 +398,7 @@ func toggle_language() -> void:
 
 func show_credits() -> void:
 	menu_back = show_title
-	var v := panel("Made for the joy of jumping", "Cloudberry Run  /  0.7.1")
+	var v := panel("Made for the joy of jumping", "Cloudberry Run  /  0.8.0")
 	v.add_child(label("Art & sound effects  ·  Kenney\nNew Platformer Pack 1.0  ·  CC0\n\nMusic  ·  Mopz\nPlatformer music / lsc_ingame  ·  CC0\n\nBuilt with Godot Engine  ·  MIT\nFull sources and licenses: assets/CREDITS.txt", 20))
 	var b := button("Back to the meadow", show_title)
 	v.add_child(b)
@@ -596,10 +621,36 @@ func show_pause() -> void:
 	v.add_child(b)
 	b.grab_focus()
 	v.add_child(button("Restart from checkpoint", func(): respawn(); resume()))
+	if expedition != null and expedition.time_trial:
+		v.add_child(button("Practice a section", show_practice_menu))
 	v.add_child(button("Exchange lives", func(): show_life_exchange(false)))
 	v.add_child(button("Settings", show_settings))
 	v.add_child(button("Trail selection", func(): mode = "menu"; show_levels()))
 	v.add_child(button("Main menu", show_title))
+
+func show_practice_menu() -> void:
+	mode = "practice_menu"
+	menu_back = show_pause
+	var v := panel("Practice a section", "Practice starts a separate attempt without rewards.")
+	var last := mini(int(practice_unlocked.get(str(level_index), 0)), expedition.rooms.size() - 1)
+	for section in range(last + 1):
+		var index := section
+		var choice := button(loc("Section %d") % (index + 1), func():
+			start_level(level_index)
+			expedition.start_practice(index))
+		v.add_child(choice)
+		if section == 0: choice.grab_focus()
+	v.add_child(button("Back  /  B", show_pause))
+
+func show_practice_complete() -> void:
+	mode = "practice_complete"
+	menu_back = show_practice_menu
+	var v := panel("Section complete", "Start a full run to record a time.")
+	var replay := button("Practice a section", show_practice_menu)
+	v.add_child(replay)
+	replay.grab_focus()
+	v.add_child(button("Start full run", func(): start_level(level_index)))
+
 
 func resume() -> void:
 	mode = "playing"
@@ -630,6 +681,9 @@ func hurt(fall := false) -> void:
 	sound("hurt")
 	burst(player.position, Color("f18b93"))
 	if hearts <= 0 or fall:
+		if expedition != null and expedition.practicing:
+			respawn()
+			return
 		lives -= 1
 		save_progress()
 		reset_powers()
@@ -706,7 +760,10 @@ func exchange_life(use_gems: bool) -> bool:
 
 
 func finish_level() -> void:
-	if mode != "playing": return
+	if mode != "playing" or (expedition != null and expedition.practicing): return
+	if expedition != null and expedition.time_trial and expedition.complete():
+		var key := str(level_index)
+		expedition_times[key] = minf(float(expedition_times.get(key, elapsed)), elapsed)
 	var record: Array = banked_trails.get(str(level_index), [0, 0])
 	total_coins += maxi(0, coins - int(record[0]))
 	total_gems += maxi(0, gems_collected - int(record[1]))
@@ -725,6 +782,8 @@ func finish_level() -> void:
 	v.add_child(b)
 	b.grab_focus()
 	v.add_child(label(loc("Hidden gems this trail: %d / 3") % gems_collected, 21))
+	if expedition != null and expedition.time_trial and expedition_times.has(str(level_index)):
+		v.add_child(label(loc("Best full run: %.2fs") % expedition_times[str(level_index)], 21))
 	if level_index == LEVEL_NAMES.size() - 1:
 		var total := 0
 		for value in best_gems.values(): total += int(value)

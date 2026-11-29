@@ -31,8 +31,40 @@ func run() -> void:
 		for action in actions:
 			Input.action_release(action)
 		var passed: bool = game.mode == "won" and game.gems_collected == 3 and restored
+		if expedition.time_trial: passed = passed and float(game.expedition_times.get(str(level), 0)) > 0
 		print("EXPEDITION ", level + 1, " ", "PASS" if passed else "FAIL", " rooms=", expedition.section, " gems=", game.gems_collected, " lives=", game.lives)
 		if not passed: failed += 1
+	var old := ConfigFile.new()
+	old.set_value("game", "schema", 7)
+	old.set_value("game", "completed", true)
+	old.set_value("game", "unlocked", 99)
+	old.set_value("game", "lives", 5)
+	old.set_value("game", "total_coins", 150)
+	old.set_value("game", "total_gems", 28)
+	old.set_value("economy", "coins_spent", 50)
+	old.set_value("economy", "gems_spent", 5)
+	old.save(game.save_path)
+	game.load_progress()
+	var migrated: bool = game.unlocked == 100 and not game.completed and game.lives == 5 and game.available_coins() == 100 and game.available_gems() == 23
+	print("Legacy save with wallet: ", "PASS" if migrated else "FAIL")
+	if not migrated: failed += 1
+
+	game.start_level(199)
+	game.expedition.start_practice(1)
+	game.hurt(true)
+	for frame in range(1700):
+		await physics_frame
+		if game.mode != "playing": break
+		var pressed: Array = game.expedition.controller.pilot() if game.expedition.active else ["right","run"]
+		for action in actions:
+			if action in pressed:
+				if not Input.is_action_pressed(action): Input.action_press(action)
+			elif Input.is_action_pressed(action): Input.action_release(action)
+	for action in actions: Input.action_release(action)
+	var practice_ok: bool = game.mode == "practice_complete" and game.lives == 5 and game.total_coins == 150 and game.total_gems == 28 and game.expedition_times.is_empty()
+	print("Practice no time, rewards or life cost: ", "PASS" if practice_ok else "FAIL")
+	if not practice_ok: failed += 1
+
 	DirAccess.remove_absolute(game.save_path)
 	for node in game.get_children():
 		if node is AudioStreamPlayer: node.stop()
