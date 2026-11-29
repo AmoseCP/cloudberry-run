@@ -227,5 +227,11 @@ const TEXT = {
 	"Moving shaft": "升降竖井",
 	"Bell tower": "钟楼攀顶",
 	"Jump on yellow walls, then push toward the other wall.": "在黄条墙面按跳跃，并朝对墙方向攀跳。",
-	"Tower ledge reached. Move right to exit.": "到达塔顶，向右离开。"
+	"Tower ledge reached. Move right to exit.": "到达塔顶，向右离开。",
+	"Harbor rope": "港口绳索",
+	"Long pendulum": "长摆绳",
+	"Twin rigging": "双桅绳",
+	"High berth": "高处船坞",
+	"Swing bridge": "摆绳吊桥",
+	"Hold up to grab a rope. Swing right and jump to release.": "按住上方向抓绳，向右摆荡后按跳跃松手。"
 }
