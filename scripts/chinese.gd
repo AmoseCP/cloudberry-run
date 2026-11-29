@@ -257,5 +257,11 @@ const TEXT = {
 	"Deep cache": "深水藏点",
 	"Air stations": "补气站",
 	"Deep circuit": "深海巡游",
-	"Swim through bubbles to refill air before surfacing at the right.": "穿过气泡补气，从右侧浮出水面。"
+	"Swim through bubbles to refill air before surfacing at the right.": "穿过气泡补气，从右侧浮出水面。",
+	"Waiting shore": "候潮岸边",
+	"Tidal step": "涨潮台阶",
+	"Ebb tunnel": "退潮地道",
+	"Tide forks": "潮水岔路",
+	"Double-tide caves": "双潮洞窟",
+	"Rise with the tide to reach high gates. Use low tide for tunnels.": "涨潮时上浮过高门，退潮时走低处洞道。"
 }
