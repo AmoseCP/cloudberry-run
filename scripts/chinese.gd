@@ -176,5 +176,11 @@ const TEXT = {
 	"Far terrace": "遥远露台",
 	"Lavender arches": "薰衣草拱门",
 	"Midnight garden": "午夜花园",
-	"Stand in a colored arch and press up to teleport.": "站进彩色拱门，按上方向传送。"
+	"Stand in a colored arch and press up to teleport.": "站进彩色拱门，按上方向传送。",
+	"Shield dock": "护盾码头",
+	"Static pier": "静电栈桥",
+	"Blue capacitor": "蓝色电容",
+	"Double curtain": "双重电幕",
+	"Storm breakwater": "风暴防波堤",
+	"Press up at a blue crystal, then race across the electric curtain.": "在蓝晶石旁按上方向充能，趁护盾有效冲过电幕。"
 }

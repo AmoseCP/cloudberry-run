@@ -9,6 +9,7 @@ const Moon = preload("res://scripts/chapters/moon.gd")
 const Magnets = preload("res://scripts/chapters/magnets.gd")
 const Switches = preload("res://scripts/chapters/switches.gd")
 const Portals = preload("res://scripts/chapters/portals.gd")
+const Shields = preload("res://scripts/chapters/shields.gd")
 var game: Node
 var variant := 0
 var kind := 0
@@ -21,12 +22,13 @@ var beam_states: Array[int] = []
 var riding := false
 var ride_gate: Dictionary
 var ride_time := 0.0
+var shield := 0.0
 var plates: Array[Dictionary] = []
 
 func build(index: int) -> void:
 	kind = index / 5
 	variant = index % 5
-	var route: Array = [Springs.ROUTES, Wind.ROUTES, Belts.ROUTES, Lifts.ROUTES, Beams.ROUTES, Moon.ROUTES, Magnets.ROUTES, Switches.ROUTES, Portals.ROUTES][kind][variant]
+	var route: Array = [Springs.ROUTES, Wind.ROUTES, Belts.ROUTES, Lifts.ROUTES, Beams.ROUTES, Moon.ROUTES, Magnets.ROUTES, Switches.ROUTES, Portals.ROUTES, Shields.ROUTES][kind][variant]
 	var last: Array = route.back()
 	var length: int = int(last[0]) + int(last[1]) + 22
 	game.level_width = length * 64
@@ -42,6 +44,10 @@ func build(index: int) -> void:
 		var sprite: Sprite2D = game.sprite("spring" if kind == 0 else ("bridge" if kind == 3 else "sign_right"), Vector2(launch_x, 580))
 		gates.append({"x": launch_x, "end": cursor * 64.0, "node": sprite})
 	add_ground(cursor, length, theme)
+	if kind == 9:
+		for gate in gates:
+			gate.node.hide()
+			game.sprite("gem_blue", Vector2(gate.x - 195 - variant * 11, 557))
 	if kind == 7:
 		for gate in gates:
 			gate.node.hide()
@@ -102,6 +108,9 @@ func update_route(dt: float) -> void:
 	if kind == 8:
 		update_portals(p)
 		return
+	if kind == 9:
+		update_shield(p, dt)
+		return
 	for gate in gates:
 		if p.is_on_floor() and absf(p.position.x - gate.x) < 26 and p.position.y > 550:
 			p.velocity.y = -825
@@ -157,6 +166,14 @@ func _draw() -> void:
 				draw_line(Vector2(x - 32, 568), Vector2(x - 32, 603), paint, 8, true)
 				draw_line(Vector2(x + 32, 568), Vector2(x + 32, 603), paint, 8, true)
 		return
+	if kind == 9:
+		for gate in gates:
+			draw_rect(Rect2(gate.x - 12, 402, 24, 206), Color(0.32, 0.68, 0.90, 0.55))
+			if variant >= 3:
+				draw_rect(Rect2(gate.x + 75, 402, 24, 206), Color(0.32, 0.68, 0.90, 0.55))
+		if shield > 0:
+			draw_arc(game.player.position, 41, 0, TAU, 30, Color("8be7f8"), 3, true)
+		return
 	if kind != 1: return
 	for gate in gates:
 		var x: float = gate.x - 45
@@ -206,6 +223,7 @@ func update_lifts(p: CharacterBody2D, dt: float) -> void:
 
 func reset_after_respawn() -> void:
 	riding = false
+	shield = 0
 
 func beam_phase(index: int) -> int:
 	var time := fposmod(track_time + index * (1.1 + variant * 0.12), 4.6)
@@ -262,3 +280,19 @@ func update_portals(p: CharacterBody2D) -> void:
 
 func burst_portal(at: Vector2) -> void:
 	game.burst(at, Color("bdbdf0"))
+
+func update_shield(p: CharacterBody2D, dt: float) -> void:
+	shield = maxf(0, shield - dt)
+	for gate in gates:
+		var charger: float = gate.x - 195 - variant * 11
+		if absf(p.position.x - charger) < 42 and Input.is_action_just_pressed("fly_up"):
+			shield = 2.0 - variant * 0.18
+			game.sound("magic")
+		var in_field := absf(p.position.x - gate.x) < 25 or (variant >= 3 and absf(p.position.x - gate.x - 87) < 25)
+		if in_field and shield <= 0 and p.position.y > 388:
+			game.hurt()
+			break
+	game.hint_label.text = game.loc("Press up at a blue crystal, then race across the electric curtain.")
+	if shield > 0:
+		game.hint_label.text += "  %0.1fs" % shield
+	queue_redraw()

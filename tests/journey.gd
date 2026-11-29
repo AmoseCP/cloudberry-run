@@ -19,6 +19,11 @@ func run() -> void:
 		for frame in range(4000):
 			await physics_frame
 			if game.mode != "playing": break
+			if game.journey.kind == 9:
+				Input.action_release("fly_up")
+				for gate in game.journey.gates:
+					if absf(game.player.position.x - (gate.x - 195 - game.journey.variant * 11)) < 27:
+						Input.action_press("fly_up")
 			if game.journey.kind == 8:
 				Input.action_release("fly_up")
 				for gate in game.journey.gates:
@@ -52,7 +57,7 @@ func run() -> void:
 		Input.action_release("run")
 		Input.action_release("jump")
 		Input.action_release("fly_up")
-		var ok: bool = game.mode == "won" and game.journey.checkpoint_passed and game.gems_collected == 3 and game.lives == 3
+		var ok: bool = game.mode == "won" and game.journey.checkpoint_passed and game.gems_collected == 3 and game.lives == 3 and game.hearts == 3
 		print("JOURNEY ", level + 1, " ", "PASS" if ok else "FAIL", " x=", game.player.position.x, " gems=", game.gems_collected, " lives=", game.lives)
 		if not ok: failed += 1
 	DirAccess.remove_absolute(game.save_path)
