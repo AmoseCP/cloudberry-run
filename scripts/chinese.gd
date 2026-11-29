@@ -245,5 +245,11 @@ const TEXT = {
 	"Opposite floors": "上下双层",
 	"Keystone ceiling": "拱顶密钥",
 	"Gravity gallery": "双向引力廊",
-	"Press up to flip gravity and pass alternating barriers.": "按上方向翻转重力，穿过上下交错的障碍。"
+	"Press up to flip gravity and pass alternating barriers.": "按上方向翻转重力，穿过上下交错的障碍。",
+	"Soft bank": "柔软河岸",
+	"Charged leap": "蓄力一跃",
+	"Dry islands": "干地小岛",
+	"Mud shelves": "泥地踏板",
+	"Marsh crossing": "泥沼渡口",
+	"Hold jump to charge in mud, then release while moving right.": "在泥地按住跳跃蓄力，松开时向右跳。"
 }
