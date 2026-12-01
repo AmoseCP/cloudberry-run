@@ -6,15 +6,22 @@
 
 ## 下载与启动
 
-下方链接指向 v0.9.1 平台构建。本次更新简化了中英文制作名单。
+下方链接指向 v0.9.1 平台构建。此版本包含 SteamOS 原生构建，游戏内提供中英文制作名单。
 
 | 平台 | 运行方法 |
 |---|---|
 | [Windows PC / Windows 掌机](https://github.com/AmoseCP/cloudberry-run/releases/download/v0.9.1/CloudberryRun-Windows.zip) | 解压并运行 `CloudberryRun.exe`。掌机切到手柄模式，用十字键选择、A 确认、B 返回。 |
+| [Steam Deck / SteamOS（x86_64）](https://github.com/AmoseCP/cloudberry-run/releases/download/v0.9.1/CloudberryRun-SteamOS.tar.gz) | 在桌面模式解压，运行 `CloudberryRun.x86_64`，也可添加到 Steam 后从游戏模式启动。 |
 | [macOS](https://github.com/AmoseCP/cloudberry-run/releases/download/v0.9.1/CloudberryRun-macOS.zip) | 解压并打开应用。支持 Apple Silicon 和 Intel，采用本地签名，未经过 Apple 公证。 |
 | [浏览器版](https://github.com/AmoseCP/cloudberry-run/releases/download/v0.9.1/CloudberryRun-Web.zip) | 解压，在含 `index.html` 的目录运行 `python3 -m http.server 8765 --bind 127.0.0.1`，用浏览器打开 `http://127.0.0.1:8765/`。 |
 
-- Steam Deck：使用 Windows 包，在桌面模式将 EXE 添加为非 Steam 游戏，设置兼容工具 Proton，再从游戏模式启动。当前没有 Linux 原生包，Proton 和实际手柄设备尚未实测。
+### Steam Deck / SteamOS
+
+1. 在桌面模式下载并解压 SteamOS 包，保留 `CloudberryRun` 文件夹。
+2. 在 Steam 桌面客户端选择「添加游戏」→「添加非 Steam 游戏」，浏览到 `CloudberryRun.x86_64`。使用默认的原生运行方式即可，无需启用 Proton。
+3. 返回游戏模式，从「非 Steam」游戏库启动。左摇杆或十字键移动，A 确认或跳跃，B 返回，Start 暂停。
+
+[Steam Deck 桌面模式说明](https://help.steampowered.com/en/faqs/view/671A-4453-E8D2-323C)
 
 旧版通关存档会直接解锁第 4 关。新增关卡各有两个检查点和三颗宝石，通关保存本关最佳宝石数。钥匙在树冠或云台上，拾取后靠近门就会自动打开。冰面可反向制动，限时桥开始闪烁后请加速通过。
 
@@ -122,9 +129,10 @@ godot --headless --path . --script tests/handheld.gd -- --test
 godot --headless --path . --fixed-fps 60 --script tests/traverse.gd -- --test
 godot --headless --path . --export-release macOS
 godot --headless --path . --export-release Windows
+./scripts/build-steamos.sh
 ```
 
-需要对应版本的 macOS 和 Windows release 导出模板。本机已安装。渲染器为 Compatibility；设计尺寸 1280×720，可缩放窗口。菜单完整支持手柄焦点。启动画面、标题页、窗口图标与 Windows EXE 使用自有云莓 Logo；Windows EXE 的全部六个图标尺寸均经过资源校验。
+按目标平台安装对应版本的导出模板。SteamOS 包需要 Linux x86_64 release 模板。渲染器为 Compatibility；设计尺寸 1280×720，可缩放窗口。菜单完整支持手柄焦点。启动画面、标题页、窗口图标与 Windows EXE 使用自有云莓 Logo；Windows EXE 的全部六个图标尺寸均经过资源校验。
 
 - `PLAN.txt`：先行开发计划。
 - `scripts/game.gd`：关卡、交互、UI、音频与存档。
