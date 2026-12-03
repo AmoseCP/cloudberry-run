@@ -28,7 +28,8 @@ func tick(dt: float) -> void:
 	var limit: float = route.exit if linked >= relays.size() else route.exit-20
 	var move: Vector2 = route.axis().limit_length()*244*dt
 	p.position = (p.position+move).clamp(Vector2(route.entry+18,425),Vector2(limit,583))
-	if linked < relays.size() and route.edge("fly_up") and p.position.distance_to(relays[linked]) < 33:
+	var contact_radius := 20.0 if route.expert >= 0 else 33.0
+	if linked < relays.size() and route.edge("fly_up") and p.position.distance_to(relays[linked]) < contact_radius:
 		if linked == 0:
 			power = 5.7 - route.difficulty*0.36
 			if route.game.options.assists & route.game.Options.TIMING: power *= 1.5

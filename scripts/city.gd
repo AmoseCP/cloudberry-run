@@ -40,7 +40,7 @@ func build(index: int, advanced := false) -> void:
 	game.level_width = game.goal_x + 450
 	game.platform(Rect2(0, 608, 11 * 64, 192), "stone", true)
 	game.platform(Rect2(exit_x - 64, 608, 960, 192), "stone", true)
-	game.sprite("flag_green_a", Vector2(game.goal_x, 512), "Tiles", Vector2(128, 128))
+	game.add_finish_flag(512, 128)
 	add_child(car)
 	car.position = Vector2(CAR_START, LANES[2])
 	car.z_index = 4
@@ -142,7 +142,7 @@ func drive(dt: float) -> void:
 		actor.node.scale.x = 1 if leg < 1 else -1
 	var p: CharacterBody2D = game.player
 	if arrived:
-		game.hint_label.text = game.loc("Run to the green flag.")
+		game.hint_label.text = game.finish_hint()
 		return
 	if not driving:
 		game.hint_label.text = game.loc("Walk right to get in the car.")

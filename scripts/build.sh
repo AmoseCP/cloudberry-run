@@ -21,6 +21,7 @@ mkdir -p builds/windows
 "$GODOT_BIN" --headless --path . --fixed-fps 60 --script tests/journey.gd -- --test
 "$GODOT_BIN" --headless --path . --fixed-fps 60 --script tests/expedition.gd -- --test
 "$GODOT_BIN" --headless --path . --fixed-fps 60 --script tests/audit_regressions.gd -- --test
+"$GODOT_BIN" --headless --path . --fixed-fps 60 --script tests/campaign.gd -- --test
 "$GODOT_BIN" --headless --path . --export-release macOS
 "$GODOT_BIN" --headless --path . --export-release Windows
 python3 tests/verify_branding.py

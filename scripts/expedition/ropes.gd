@@ -4,6 +4,8 @@ const NAMES = ["Harbor rope", "Long pendulum", "Twin rigging", "High berth", "Sw
 const THEMES = ["sand","grass","stone","purple","grass"]
 const HINT = "Hold up to grab a rope. Swing right and jump to release."
 const CONTROLS = ["left", "right", "fly_up", "jump"]
+const RELEASE_MIN := 1.0
+const RELEASE_MAX := 1.24
 const LAYOUTS = [
 	[[5,1],[6,2],[6,2]], [[6,2],[7,2],[6,3]], [[7,2],[7,3],[8,3]],
 	[[6,3],[8,3],[7,4]], [[8,3],[7,4],[9,4]]
@@ -37,6 +39,9 @@ func tick(dt: float) -> void:
 		angle = clampf(angle + angular_speed * dt, -1.28, 1.28)
 		p.position = pivot() + Vector2(sin(angle), cos(angle)) * rope_length()
 		if route.edge("jump"):
+			if route.expert >= 0 and (angle < RELEASE_MIN or angle > RELEASE_MAX):
+				route.game.hurt(true)
+				return
 			attached = false
 			released = true
 			launch = Vector2(cos(angle), -sin(angle)) * angular_speed * rope_length()
@@ -51,6 +56,8 @@ func tick(dt: float) -> void:
 
 func paint() -> void:
 	var anchor := pivot()
+	if route.expert >= 0:
+		route.draw_arc(anchor, rope_length(), PI / 2 - RELEASE_MAX, PI / 2 - RELEASE_MIN, 16, Color("ffe39a"), 9, true)
 	route.draw_circle(anchor, 10, Color("786044"))
 	var end := anchor + Vector2(sin(angle), cos(angle)) * rope_length() if not released else anchor + Vector2(40, 110)
 	route.draw_line(anchor, end, Color("af754c"), 6, true)

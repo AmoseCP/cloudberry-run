@@ -33,7 +33,7 @@ func tick(dt: float) -> void:
 	p.position.y = maxf(260,p.position.y + (lift_speed + route.axis().y * 72) * dt)
 	var next: float = p.position.x + dt * (174 + route.difficulty * 12)
 	if not ring_clear and next >= ring.x:
-		if absf(p.position.y - ring.y) < 62 - route.difficulty * 4:
+		if absf(p.position.y - ring.y) < ring_tolerance():
 			ring_clear = true
 			route.game.sound("coin")
 		else: next = ring.x - 1
@@ -45,10 +45,13 @@ func tick(dt: float) -> void:
 		enter()
 		route.game.hurt()
 
+func ring_tolerance() -> float:
+	return 24.0 if route.expert >= 0 else 62.0 - route.difficulty * 4
+
 func paint() -> void:
 	if route.difficulty > 1:
 		route.draw_rect(Rect2(ring.x+36,291,120,259), Color(0.40,0.73,0.83,0.2))
-	route.draw_arc(ring, 35, 0, TAU, 27, Color("9ac9a4") if ring_clear else Color("f9d482"), 6,true)
+	route.draw_arc(ring, 24 if route.expert >= 0 else 35, 0, TAU, 27, Color("9ac9a4") if ring_clear else Color("f9d482"), 6,true)
 	var p: Vector2 = route.player.position
 	route.draw_colored_polygon(PackedVector2Array([p+Vector2(-38,-8),p+Vector2(34,0),p+Vector2(-19,17),p+Vector2(-20,6)]), Color("db8b4a"))
 	route.draw_line(p+Vector2(-14,7),p+Vector2(7,-14),Color("f7d899"),7,true)

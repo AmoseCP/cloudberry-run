@@ -200,9 +200,8 @@ func run() -> void:
 	check(green_phases == 1, "Timing assist extends a beam's green window")
 	game.options.assists = 0
 
-	check(not game.challenge_unlocked(7), "Final chapter challenge stays locked until trail 200 is complete")
-	game.unlocked = 199
-	game.completed = true
+	check(not game.challenge_unlocked(7), "Final chapter challenge stays locked until trail 53 is complete")
+	game.unlocked = game.Levels.FIRST_EXPERT
 	var coins: int = game.total_coins
 	var gems: int = game.total_gems
 	var lives: int = game.lives

@@ -40,7 +40,7 @@ func build(index: int, advanced := false) -> void:
 	game.platform(Rect2(0, SEABED, ENTRY_X, 192), "sand", true)
 	game.platform(Rect2(ENTRY_X, SEABED, ceilf((exit_x - ENTRY_X) / 64) * 64, 192), "sand", true)
 	game.platform(Rect2(exit_x, 512, 896, 192), "grass", true)
-	game.sprite("flag_green_a", Vector2(game.goal_x, 438), "Tiles", Vector2(128, 128))
+	game.add_finish_flag(438, 128)
 	for x in range(690, int(exit_x) - 160, 340):
 		var plant: Sprite2D = game.sprite("bush", Vector2(x, 584))
 		plant.modulate = Color("79c6a9")
@@ -133,7 +133,7 @@ func swim(dt: float) -> void:
 	update_creatures()
 	var p: CharacterBody2D = game.player
 	if landed:
-		game.hint_label.text = game.loc("Run to the green flag.")
+		game.hint_label.text = game.finish_hint()
 		return
 	if not swimming:
 		game.hint_label.text = game.loc("Walk right into the water.")

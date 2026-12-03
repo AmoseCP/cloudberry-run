@@ -43,11 +43,12 @@ func tick(dt: float) -> void:
 		if route.axis().x > 0: route.clear_room()
 
 func paint() -> void:
-	for x in [route.entry + 35, route.exit - 44]:
-		route.draw_rect(Rect2(x, 290, 26, 318), Color("6e7185"))
-		for y in range(310, 603, 34):
-			route.draw_rect(Rect2(x + 5, y, 16, 8), Color("f5cb78"))
 	var y: float = 583 - (85 + route.difficulty * 48)
+	var top := mini(290, int(y) - 18)
+	for x in [route.entry + 35, route.exit - 44]:
+		route.draw_rect(Rect2(x, top, 26, 608 - top), Color("6e7185"))
+		for mark_y in range(top + 20, 603, 34):
+			route.draw_rect(Rect2(x + 5, mark_y, 16, 8), Color("f5cb78"))
 	route.draw_line(Vector2(route.entry + 39,y), Vector2(route.exit - 39,y), Color("fff2c5"), 4)
 
 func pilot() -> Array:

@@ -85,7 +85,7 @@ func build(index: int) -> void:
 	var mid: Array = route[route.size() / 2]
 	checkpoint_x = (int(mid[0]) + int(mid[1]) + 3) * 64
 	game.sprite("flag_blue_a", Vector2(checkpoint_x, 547), "Tiles", Vector2(96, 96))
-	game.sprite("flag_green_a", Vector2(game.goal_x, 512), "Tiles", Vector2(160, 160))
+	game.add_finish_flag(512, 160)
 	queue_redraw()
 	for gate_index in [0, 1, gates.size() - 1]:
 		var gem := Vector2(float(gates[gate_index].end) + 215, 552)

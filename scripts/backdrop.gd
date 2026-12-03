@@ -10,6 +10,7 @@ func _draw() -> void:
 	var sy := view.y / 720.0
 	draw_set_transform(Vector2.ZERO, 0, Vector2(sx, sy))
 	var theme_index: int = game.level_index if game.mode != "menu" else 0
+	var expert: int = theme_index - game.Levels.FIRST_EXPERT
 	if theme_index >= game.Levels.FIRST_CURVES and theme_index < game.Levels.FIRST_CURVES + 5:
 		draw_city(theme_index - game.Levels.FIRST_CURVES)
 		return
@@ -21,8 +22,10 @@ func _draw() -> void:
 	var palettes := [0, 1, 2, 0, 3, 4, 5, 2, 3, 1, 5, 4, 2, 0, 1, 3, 5, 2, 0, 1, 3, 4, 2]
 	theme_index = palettes[theme_index]
 	var skies := [Color("d9efed"), Color("f8e7c4"), Color("d9dcef"), Color("dce9cb"), Color("e4f4fb"), Color("edc5b2")]
-	draw_rect(Rect2(0, 0, 1280, 720), skies[theme_index])
-	draw_circle(Vector2(1040, 160), 67, Color("fff5cd"))
+	var sky: Color = skies[theme_index]
+	if expert >= 0: sky = Color("334655") if expert == 0 else Color("392b45")
+	draw_rect(Rect2(0, 0, 1280, 720), sky)
+	draw_circle(Vector2(1040, 160), 67, Color("b6d2e8") if expert >= 0 else Color("fff5cd"))
 	draw_circle(Vector2(1040, 160), 82, Color(1, 0.96, 0.8, 0.15))
 	var offset: float = game.camera_x
 	for i in range(9):
@@ -43,6 +46,10 @@ func _draw() -> void:
 			colors = [Color("d4e8f1"), Color("b9d5e4"), Color("98bdcf")]
 		elif theme_index == 5:
 			colors = [Color("d6a18e"), Color("b68178"), Color("895f62")]
+		if expert == 0:
+			colors = [Color("7e98ae"), Color("627d96"), Color("425a73")]
+		elif expert == 1:
+			colors = [Color("93768f"), Color("6a526e"), Color("543f5b")]
 		for i in range(8):
 			var x := fposmod(i * 330.0 - offset * (0.16 + layer * 0.12), 2300) - 330
 			var y := 580.0 + layer * 65

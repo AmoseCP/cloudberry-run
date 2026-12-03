@@ -37,7 +37,7 @@ func build(index: int, advanced := false) -> void:
 	game.platform(Rect2(0, 608, 19 * 64, 192), theme, true)
 	var runway_start := floorf((landing_x - 180) / 64) * 64
 	game.platform(Rect2(runway_start, 608, ceilf((game.level_width - runway_start) / 64) * 64, 192), theme, true)
-	game.sprite("flag_green_a", Vector2(game.goal_x, 512), "Tiles", Vector2(160, 160))
+	game.add_finish_flag(512, 160)
 	add_child(plane)
 	plane.position = Vector2(LAUNCH_X, 568)
 	plane.z_index = 2
@@ -129,7 +129,7 @@ func fly(dt: float) -> void:
 		if flyer.kind != "balloon":
 			flyer.node.texture = game.tex("Enemies", flyer.kind + "_" + frame)
 	if landed:
-		game.hint_label.text = game.loc("Run to the green flag.")
+		game.hint_label.text = game.finish_hint()
 		return
 	if not mounted:
 		game.hint_label.text = game.loc("Walk right to board the plane.")

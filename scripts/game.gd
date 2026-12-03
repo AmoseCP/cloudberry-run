@@ -2,6 +2,7 @@ extends Node2D
 
 const Player = preload("res://scripts/player.gd")
 const Backdrop = preload("res://scripts/backdrop.gd")
+const Campaign = preload("res://scripts/campaign.gd")
 const Levels = preload("res://scripts/levels.gd")
 const Options = preload("res://scripts/options.gd")
 const Course = preload("res://scripts/course.gd")
@@ -9,6 +10,11 @@ const LEVEL_NAMES = Levels.NAMES
 const THEMES = Levels.THEMES
 var mode := "menu"
 var level_index := 0
+var trail_index := -1
+var trail_sections: Array = []
+var section_scores: Array[Vector3i] = []
+var section_start_score := Vector3i.ZERO
+var section_banner_time := 0.0
 var unlocked := 0
 var completed := false
 var coins := 0
@@ -17,7 +23,7 @@ var total_gems := 0
 const COINS_PER_LIFE := 50
 const GEMS_PER_LIFE := 5
 const MAX_LIVES := 9
-const CHAPTER_SIZE := 25
+const LEGACY_CHAPTER_SIZE := 25
 const CHALLENGE_COUNT := 8
 var coins_spent := 0
 var gems_spent := 0
@@ -160,10 +166,13 @@ func load_progress() -> void:
 	total_coins = saved_int(cfg.get_value("game", "total_coins", 0), 0)
 	total_gems = saved_int(cfg.get_value("game", "total_gems", 0), 0)
 	lives = saved_int(cfg.get_value("game", "lives", 3), 3, MAX_LIVES)
-	var schema := saved_int(cfg.get_value("game", "schema", 1), 8)
-	if schema == 0: schema = 8
+	var schema := saved_int(cfg.get_value("game", "schema", 1), 9)
+	if schema == 0: schema = 9
 	if schema < 8 and completed:
 		unlocked = maxi(unlocked, int({1: 3, 2: 8, 3: 13, 4: 18, 5: 23, 6: 28, 7: 100}.get(schema, 3)))
+		completed = false
+	elif schema == 8 and completed:
+		unlocked = maxi(unlocked, Levels.FIRST_EXPERT)
 		completed = false
 	banked_trails.clear()
 	best_gems.clear()
@@ -185,7 +194,9 @@ func load_progress() -> void:
 			banked_trails[key] = [0, best_gems[key]]
 			total_gems += int(best_gems[key])
 		var section: Variant = saved_entry(cfg, "expedition", "practice", key)
-		if section is int: practice_unlocked[key] = saved_int(section, 0, 2)
+		if section is int:
+			var last_room: int = 2 if index < Levels.FIRST_EXPERT else Levels.Expert.LAYOUTS[index - Levels.FIRST_EXPERT].size() - 1
+			practice_unlocked[key] = saved_int(section, 0, last_room)
 		load_time(cfg, "times", key, expedition_times)
 		for mask in range(1, 8):
 			load_time(cfg, "assisted_times", "%d:%d" % [index, mask], assisted_times)
@@ -209,7 +220,7 @@ func load_time(cfg: ConfigFile, field: String, key: String, records: Dictionary)
 func save_progress() -> Error:
 	var cfg := ConfigFile.new()
 	cfg.set_value("ui", "language", language)
-	cfg.set_value("game", "schema", 8)
+	cfg.set_value("game", "schema", 9)
 	cfg.set_value("game", "total_coins", total_coins)
 	cfg.set_value("game", "total_gems", total_gems)
 	cfg.set_value("game", "banked_trails", banked_trails)
@@ -298,6 +309,9 @@ func panel(title_: String, subtitle: String) -> VBoxContainer:
 
 func show_title() -> void:
 	challenge_page = -1
+	trail_index = -1
+	trail_sections = []
+	level_index = 0
 	menu_back = Callable()
 	mode = "menu"
 	build_level(0)
@@ -314,11 +328,11 @@ func show_title() -> void:
 	margin.add_child(column)
 	column.add_child(label("A LITTLE ADVENTURE, A BIG BLUE SKY", 18, Color("426e64")))
 	column.add_child(label("Cloudberry\nRun", 60))
-	column.add_child(label(loc("%d trails to explore.") % LEVEL_NAMES.size(), 24))
+	column.add_child(label(loc("%d trails to explore.") % Campaign.TRAILS.size(), 24))
 	var gap := Control.new()
 	gap.custom_minimum_size.y = 10
 	column.add_child(gap)
-	var start := button("Continue adventure  →" if unlocked > 0 else "Let's go!  →", func(): start_level(unlocked))
+	var start := button("Continue adventure  →" if unlocked > 0 else "Let's go!  →", func(): start_trail(Campaign.trail_for_section(unlocked)))
 	start.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	column.add_child(start)
 	for spec in [["Choose a trail", show_levels], ["Settings", show_settings], ["Credits", show_credits], ["Quit", func(): get_tree().quit()]]:
@@ -337,15 +351,16 @@ func show_title() -> void:
 
 func show_levels(page := -1) -> void:
 	menu_back = show_title
-	var final_page := (LEVEL_NAMES.size() - 1) / CHAPTER_SIZE
-	var current: int = unlocked / CHAPTER_SIZE if page < 0 else clampi(page, 0, final_page)
-	var first := current * CHAPTER_SIZE
-	var end := mini(first + CHAPTER_SIZE, LEVEL_NAMES.size())
-	var caption := "%d–%d / %d" % [first + 1, end, LEVEL_NAMES.size()]
+	var final_page := Campaign.PAGE_ENDS.size() - 1
+	var frontier := Campaign.trail_for_section(unlocked)
+	var current := Campaign.page_for_trail(frontier) if page < 0 else clampi(page, 0, final_page)
+	var first := 0 if current == 0 else Campaign.trail_for_section(Campaign.PAGE_ENDS[current - 1]) + 1
+	var end := Campaign.trail_for_section(Campaign.PAGE_ENDS[current]) + 1
+	var caption := "%d–%d / %d" % [first + 1, end, Campaign.TRAILS.size()]
 	var v := panel("Pick your trail", caption)
 	v.add_theme_constant_override("separation", 8)
 	var grid := GridContainer.new()
-	grid.columns = 4
+	grid.columns = 3
 	grid.add_theme_constant_override("h_separation", 16)
 	grid.add_theme_constant_override("v_separation", 7)
 	var scroll := ScrollContainer.new()
@@ -357,18 +372,28 @@ func show_levels(page := -1) -> void:
 	var choices: Array[Button] = []
 	for i in range(first, end):
 		var index := i
-		var status := loc("locked") if i > unlocked else loc("%d/3 gems") % int(best_gems.get(str(i), 0))
-		if i <= unlocked and best_defeats.has(str(i)):
-			status += "  ·  " + loc("Best defeats %d") % best_defeats[str(i)]
-		var b := button("%02d   %s\n%s" % [i + 1, loc(LEVEL_NAMES[i]), status], func(): start_level(index))
+		var status := loc("locked")
+		if i <= frontier:
+			status = loc("%d/%d gems") % [Campaign.record_total(i, best_gems), Campaign.gem_total(i)]
+			var defeats := Campaign.record_total(i, best_defeats)
+			if defeats > 0: status += "  ·  " + loc("Best defeats %d") % defeats
+		var name := loc(Campaign.TRAILS[i][0])
+		var expert := Campaign.is_expert(i)
+		if expert: name = loc("High difficulty") + " · " + name
+		var b := button("%02d   %s\n%s" % [i + 1, name, status], start_trail.bind(index))
 		b.add_theme_font_size_override("font_size", 18)
+		if expert:
+			b.add_theme_color_override("font_color", Color("8c3f36"))
+			b.add_theme_color_override("font_disabled_color", Color("785852"))
+			b.add_theme_stylebox_override("normal", box(Color("f6e0d6"), 12))
+			b.add_theme_stylebox_override("disabled", box(Color("e8dad4"), 12))
 		for state in ["normal", "hover", "pressed", "focus", "disabled"]:
 			var style := b.get_theme_stylebox(state).duplicate() as StyleBox
 			style.content_margin_top = 7
 			style.content_margin_bottom = 7
 			b.add_theme_stylebox_override(state, style)
-		b.custom_minimum_size = Vector2(260, 54)
-		b.disabled = i > unlocked
+		b.custom_minimum_size = Vector2(350, 54)
+		b.disabled = i > frontier
 		grid.add_child(b)
 		choices.append(b)
 	var navigation := HBoxContainer.new()
@@ -385,7 +410,7 @@ func show_levels(page := -1) -> void:
 	var challenge_button := button(challenge_summary(current), start_challenge.bind(current))
 	challenge_button.disabled = not challenge_unlocked(current)
 	v.add_child(challenge_button)
-	var selected := choices[clampi(unlocked - first, 0, choices.size() - 1)]
+	var selected := choices[clampi(frontier - first, 0, choices.size() - 1)]
 	if selected.disabled:
 		previous.grab_focus()
 	else:
@@ -396,19 +421,19 @@ func show_levels(page := -1) -> void:
 
 func challenge_unlocked(page: int) -> bool:
 	if page < 0 or page >= CHALLENGE_COUNT: return false
-	var end := (page + 1) * CHAPTER_SIZE
-	return unlocked >= end if end < LEVEL_NAMES.size() else completed
+	var end := (page + 1) * LEGACY_CHAPTER_SIZE
+	return unlocked >= end
 
 func challenge_summary(page: int) -> String:
 	if not challenge_unlocked(page):
-		return loc("Chapter challenge unlocks after trail %d.") % ((page + 1) * CHAPTER_SIZE)
+		return loc("Chapter challenge unlocks after trail %d.") % (Campaign.trail_for_section((page + 1) * LEGACY_CHAPTER_SIZE - 1) + 1)
 	var awards := int(challenge_awards.get(str(page), 0))
 	var count := int(bool(awards & 1)) + int(bool(awards & 2)) + int(bool(awards & 4))
 	return loc("Chapter challenge  ·  %d/3 medals") % count
 
 func start_challenge(page: int) -> void:
 	if challenge_unlocked(page):
-		start_level((page + 1) * CHAPTER_SIZE - 1, false, -1, page)
+		start_level((page + 1) * LEGACY_CHAPTER_SIZE - 1, false, -1, page)
 
 func finish_challenge() -> void:
 	mode = "challenge_complete"
@@ -457,32 +482,81 @@ func toggle_language() -> void:
 
 func show_credits() -> void:
 	menu_back = show_title
-	var v := panel("Made for the joy of jumping", "Cloudberry Run  /  0.9.1")
+	var v := panel("Made for the joy of jumping", "Cloudberry Run  /  0.10.0")
 	v.add_child(label("Art & sound effects  ·  Kenney\nNew Platformer Pack 1.0  ·  CC0\n\nMusic  ·  Mopz\nPlatformer music / lsc_ingame  ·  CC0\n\nFull sources and licenses: assets/CREDITS.txt", 20))
 	var b := button("Back to the meadow", show_title)
 	v.add_child(b)
 	b.grab_focus()
 
-func start_level(index: int, carry_power := false, practice := -1, challenge := -1) -> void:
+func start_trail(index: int, carry_power := false) -> void:
+	start_level(Campaign.TRAILS[index][2][0], carry_power, -1, -1, index)
+
+func start_level(index: int, carry_power := false, practice := -1, challenge := -1, trail := -1) -> void:
 	if lives == 0 and practice < 0 and challenge < 0: lives = 3
 	challenge_page = challenge
+	trail_index = trail
+	trail_sections = Campaign.TRAILS[trail][2] if trail >= 0 else []
+	section_scores.clear()
+	section_start_score = Vector3i.ZERO
 	run_assists = options.assists
 	run_damaged = false
 	if not carry_power: reset_powers()
-	level_index = index
 	coins = 0
 	gems_collected = 0
 	enemies_defeated = 0
-	clock = 0
 	hearts = 3
 	elapsed = 0
-	checkpoint_active = false
-	checkpoint = Vector2(140, 520)
-	build_level(index)
+	load_section(index)
 	if practice >= 0: expedition.start_practice(practice)
 	mode = "playing"
 	overlay.hide()
 	hud.show()
+
+func load_section(index: int) -> void:
+	level_index = index
+	clock = 0
+	checkpoint_active = false
+	checkpoint = Vector2(140, 520)
+	build_level(index)
+	section_banner_time = 3.0 if trail_sections.size() > 1 else 0.0
+
+func continue_trail() -> void:
+	if mode != "transition": return
+	load_section(trail_sections[section_scores.size()])
+	mode = "playing"
+	var fade := ColorRect.new()
+	fade.color = Color(0.09, 0.18, 0.21, 0.75)
+	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(fade)
+	fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var reveal := fade.create_tween()
+	reveal.tween_property(fade, "color:a", 0.0, 0.28)
+	reveal.tween_callback(fade.queue_free)
+
+func trail_title() -> String:
+	if challenge_page >= 0: return "Chapter challenge"
+	return Campaign.TRAILS[trail_index][0] if trail_index >= 0 else LEVEL_NAMES[level_index]
+
+func trail_number() -> int:
+	if challenge_page >= 0: return challenge_page + 1
+	return trail_index + 1 if trail_index >= 0 else level_index + 1
+
+func gem_goal() -> int:
+	return Campaign.gem_total(trail_index) if trail_index >= 0 else 3
+
+func has_next_section() -> bool:
+	return section_scores.size() + 1 < trail_sections.size()
+
+func finish_hint() -> String:
+	return loc("Follow the yellow flag into the next section." if has_next_section() else "Run to the green flag.")
+
+func add_finish_flag(y: float, size: float) -> void:
+	var flag := "flag_yellow_a" if has_next_section() else "flag_green_a"
+	sprite(flag, Vector2(goal_x, y), "Tiles", Vector2(size, size))
+
+func restart_trail() -> void:
+	if trail_index >= 0: start_trail(trail_index)
+	else: start_level(level_index)
 
 func build_level(index: int) -> void:
 	for child in world.get_children():
@@ -510,6 +584,8 @@ func build_level(index: int) -> void:
 		world.add_child(expedition)
 		if challenge_page >= 0:
 			expedition.build_challenge(challenge_page)
+		elif index >= Levels.FIRST_EXPERT:
+			expedition.build_expert(index - Levels.FIRST_EXPERT)
 		else:
 			expedition.build(index - Levels.FIRST_EXPEDITION)
 		spawn_player()
@@ -620,7 +696,7 @@ func build_level(index: int) -> void:
 			movers.append({"node": p, "origin": p.position})
 	checkpoint_sprite = sprite("flag_blue_a", Vector2(2688, 546), "Tiles", Vector2(96, 96))
 	sprite("sign_right", Vector2(240, 576))
-	sprite("flag_green_a", Vector2(goal_x, 512), "Tiles", Vector2(160, 160))
+	add_finish_flag(512, 160)
 	spawn_player()
 	if index == 0:
 		add_power(5, "grow")
@@ -666,9 +742,15 @@ func build_hud() -> void:
 	hud.add_child(p)
 	hud_label = label("", 23)
 	p.add_child(hud_label)
-	var title := loc("Chapter challenge") if challenge_page >= 0 else loc(LEVEL_NAMES[level_index]).to_upper()
-	var top := label("%02d / %s" % [challenge_page + 1 if challenge_page >= 0 else level_index + 1, title], 20)
-	top.position = Vector2(920, 38)
+	var title := "%02d / %s" % [trail_number(), loc(trail_title()).to_upper()]
+	if level_index >= Levels.FIRST_EXPERT:
+		title += "\n" + loc("High difficulty")
+	elif trail_sections.size() > 1:
+		title += "\n" + loc("Section %d/%d") % [mini(section_scores.size() + 1, trail_sections.size()), trail_sections.size()]
+	var top := label(title, 20)
+	top.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	top.position = Vector2(750, 31)
+	top.size.x = 502
 	hud.add_child(top)
 	hint_label = label("", 18)
 	hint_label.position = Vector2(28, 638)
@@ -688,7 +770,7 @@ func build_hud() -> void:
 func show_pause() -> void:
 	menu_back = resume
 	mode = "paused"
-	var v := panel("Take a breather", "Chapter challenge" if challenge_page >= 0 else LEVEL_NAMES[level_index])
+	var v := panel("Take a breather", trail_title())
 	var b := button("Back to the trail", resume)
 	v.add_child(b)
 	b.grab_focus()
@@ -697,7 +779,7 @@ func show_pause() -> void:
 		v.add_child(button("Practice a section", show_practice_menu))
 	if not side_attempt(): v.add_child(button("Exchange lives", func(): show_life_exchange(false)))
 	v.add_child(button("Settings", show_settings))
-	v.add_child(button("Trail selection", func(): mode = "menu"; show_levels(challenge_page)))
+	v.add_child(button("Trail selection", func(): mode = "menu"; show_levels(challenge_page if trail_index < 0 else Campaign.page_for_trail(trail_index))))
 	v.add_child(button("Main menu", show_title))
 
 func show_practice_menu() -> void:
@@ -708,7 +790,7 @@ func show_practice_menu() -> void:
 	for section in range(last + 1):
 		var index := section
 		var choice := button(loc("Section %d") % (index + 1), func():
-			start_level(level_index, false, index))
+			start_level(level_index, false, index, -1, trail_index))
 		v.add_child(choice)
 		if section == 0: choice.grab_focus()
 	v.add_child(button("Back  /  B", show_pause))
@@ -720,7 +802,7 @@ func show_practice_complete() -> void:
 	var replay := button("Practice a section", show_practice_menu)
 	v.add_child(replay)
 	replay.grab_focus()
-	v.add_child(button("Start full run", func(): start_level(level_index)))
+	v.add_child(button("Start full run", restart_trail))
 
 
 func resume() -> void:
@@ -744,6 +826,7 @@ func respawn(recover := true) -> void:
 
 # Returns true if the current movement step must stop after a life is lost.
 func hurt(fall := false) -> bool:
+	if expedition != null and expedition.expert >= 0 and expedition.active: fall = true
 	if (player.invincible > 0 or red_time > 0) and not fall: return false
 	run_damaged = true
 	if powered_up and not fall:
@@ -774,7 +857,7 @@ func show_game_over() -> void:
 	mode = "game_over"
 	menu_back = show_title
 	var menu := panel("Out of lives", "Exchange a life to continue from the checkpoint.")
-	var retry := button("Play this trail again", func(): lives = 3; start_level(level_index); save_progress())
+	var retry := button("Play this trail again", func(): lives = 3; restart_trail(); save_progress())
 	menu.add_child(label(loc("Enemies defeated %d") % enemies_defeated, 21))
 	menu.add_child(button("Exchange lives", func(): show_life_exchange(true)))
 	menu.add_child(retry)
@@ -852,27 +935,38 @@ func finish_level() -> void:
 		var key := str(level_index) if run_assists == 0 else "%d:%d" % [level_index, run_assists]
 		var records := expedition_times if run_assists == 0 else assisted_times
 		records[key] = minf(float(records.get(key, elapsed)), elapsed)
-	var record: Array = banked_trails.get(str(level_index), [0, 0])
-	total_coins += maxi(0, coins - int(record[0]))
-	total_gems += maxi(0, gems_collected - int(record[1]))
-	banked_trails[str(level_index)] = [maxi(coins, int(record[0])), maxi(gems_collected, int(record[1]))]
+	var campaign_end := level_index
+	if trail_index >= 0:
+		var section_finished := Vector3i(coins, gems_collected, enemies_defeated)
+		section_scores.append(section_finished - section_start_score)
+		section_start_score = section_finished
+		if section_scores.size() < trail_sections.size():
+			mode = "transition"
+			sound("magic")
+			continue_trail.call_deferred()
+			return
+		for index in range(trail_sections.size()):
+			bank_section(trail_sections[index], section_scores[index])
+		campaign_end = Campaign.TRAILS[trail_index][1]
+	else:
+		bank_section(level_index, Vector3i(coins, gems_collected, enemies_defeated))
 	menu_back = show_title
 	mode = "won"
-	unlocked = maxi(unlocked, mini(level_index + 1, LEVEL_NAMES.size() - 1))
-	best_gems[str(level_index)] = maxi(int(best_gems.get(str(level_index), 0)), gems_collected)
-	if enemies_defeated > int(best_defeats.get(str(level_index), 0)):
-		best_defeats[str(level_index)] = enemies_defeated
-	if level_index == LEVEL_NAMES.size() - 1: completed = true
+	var final_trail := campaign_end == LEVEL_NAMES.size() - 1
+	unlocked = maxi(unlocked, mini(campaign_end + 1, LEVEL_NAMES.size() - 1))
+	if final_trail: completed = true
 	save_progress()
 	sound("magic")
-	var v := panel("A pocketful of sunshine!" if level_index < LEVEL_NAMES.size() - 1 else "Every trail, a little brighter.", loc("TRAIL %02d COMPLETE  ·  %d coins  ·  %02d:%02d") % [level_index + 1, coins, int(elapsed) / 60, int(elapsed) % 60])
-	var b := button("Next trail  →" if level_index < LEVEL_NAMES.size() - 1 else "Back home  →", func():
-		if level_index < LEVEL_NAMES.size() - 1: start_level(level_index + 1, true)
-		else: show_title())
+	var v := panel("Every trail, a little brighter." if final_trail else "A pocketful of sunshine!", loc("TRAIL %02d COMPLETE  ·  %d coins  ·  %02d:%02d") % [trail_number(), coins, int(elapsed) / 60, int(elapsed) % 60])
+	var b := button("Back home  →" if final_trail else "Next trail  →", func():
+		if final_trail: show_title()
+		elif trail_index >= 0: start_trail(trail_index + 1, true)
+		else: start_level(level_index + 1, true))
 	v.add_child(b)
 	b.grab_focus()
-	var collection := loc("Hidden gems this trail: %d / 3") % gems_collected
-	var defeats := loc("Enemies defeated %d  ·  Best %d") % [enemies_defeated, int(best_defeats.get(str(level_index), 0))]
+	var collection := loc("Hidden gems this trail: %d / %d") % [gems_collected, gem_goal()]
+	var best := Campaign.record_total(trail_index, best_defeats) if trail_index >= 0 else int(best_defeats.get(str(level_index), 0))
+	var defeats := loc("Enemies defeated %d  ·  Best %d") % [enemies_defeated, best]
 	v.add_child(label(collection + "\n" + defeats, 21))
 	if expedition != null and expedition.time_trial:
 		var key := str(level_index) if run_assists == 0 else "%d:%d" % [level_index, run_assists]
@@ -880,10 +974,13 @@ func finish_level() -> void:
 		if records.has(key):
 			var title := "Best full run: %.2fs" if run_assists == 0 else "Best assisted run: %.2fs"
 			v.add_child(label(loc(title) % records[key], 21))
-	if level_index == LEVEL_NAMES.size() - 1:
+	if final_trail:
 		var total := 0
-		for value in best_gems.values(): total += int(value)
-		v.add_child(label(loc("ALL %d TRAILS COMPLETE  /  Collection: %d / %d gems") % [LEVEL_NAMES.size(), total, LEVEL_NAMES.size() * 3], 21))
+		var maximum := 0
+		for index in range(Campaign.TRAILS.size()):
+			total += Campaign.record_total(index, best_gems)
+			maximum += Campaign.gem_total(index)
+		v.add_child(label(loc("ALL %d TRAILS COMPLETE  /  Collection: %d / %d gems") % [Campaign.TRAILS.size(), total, maximum], 21))
 		if journey != null and journey.sprint_result() >= 0:
 			v.add_child(label(loc("Final sprint: %.2fs") % journey.sprint_result(), 21))
 		celebration_time = 0
@@ -893,8 +990,17 @@ func finish_level() -> void:
 		tween.tween_property(celebration, "modulate:a", 0.55, 0.7)
 		tween.tween_property(celebration, "modulate:a", 1.0, 0.7)
 		celebration.tree_exiting.connect(tween.kill)
-	v.add_child(button("Play this trail again", func(): start_level(level_index)))
+	v.add_child(button("Play this trail again", restart_trail))
 	v.add_child(button("Choose a trail", func(): mode = "menu"; show_levels()))
+
+func bank_section(index: int, score: Vector3i) -> void:
+	var key := str(index)
+	var record: Array = banked_trails.get(key, [0, 0])
+	total_coins += maxi(0, score.x - int(record[0]))
+	total_gems += maxi(0, score.y - int(record[1]))
+	banked_trails[key] = [maxi(score.x, int(record[0])), maxi(score.y, int(record[1]))]
+	best_gems[key] = maxi(int(best_gems.get(key, 0)), score.y)
+	if score.z > int(best_defeats.get(key, 0)): best_defeats[key] = score.z
 
 func toggle_fullscreen() -> void:
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN else DisplayServer.WINDOW_MODE_FULLSCREEN)
@@ -939,10 +1045,12 @@ func _physics_process(dt: float) -> void:
 	hud_label.text = loc("Lives %d  |  %s") % [lives, "♥".repeat(hearts) + "♡".repeat(3 - hearts)]
 	if side_attempt():
 		hud_label.text = "♥".repeat(hearts) + "♡".repeat(3 - hearts)
-	hud_label.text += "\n" + loc("This trail  %d coins  ·  %d/3 gems  ·  %d defeats") % [coins, gems_collected, enemies_defeated]
+	hud_label.text += "\n" + loc("This trail  %d coins  ·  %d/%d gems  ·  %d defeats") % [coins, gems_collected, gem_goal(), enemies_defeated]
 	if not side_attempt():
 		hud_label.text += "\n" + loc("Wallet  %d coins  ·  %d gems") % [available_coins(), available_gems()]
 	if red_time > 0: hud_label.text += loc("  |  Red %ds") % ceili(red_time)
+	if expedition != null and expedition.expert >= 0 and expedition.active:
+		hud_label.text += "\n" + loc("Room %d/%d  ·  %.1fs left") % [expedition.section + 1, expedition.rooms.size(), expedition.time_remaining()]
 	if flight != null:
 		flight.fly(dt)
 		if mode != "playing": return
@@ -958,7 +1066,7 @@ func _physics_process(dt: float) -> void:
 	options.update_play_hint()
 	update_powerups(dt)
 	if elapsed > 12 and course == null and flight == null and dive == null and city == null and journey == null and expedition == null:
-		hint_label.text = loc("Find the green flag  →") + (loc("     • Checkpoint saved") if checkpoint_active else "")
+		hint_label.text = finish_hint() + (loc("     • Checkpoint saved") if checkpoint_active else "")
 	for item in pickups:
 		if item.taken: continue
 		item.node.position.y = item.origin.y + sin(clock * 3 + item.origin.x) * 5
@@ -995,6 +1103,9 @@ func _physics_process(dt: float) -> void:
 		checkpoint = Vector2(2688, 520)
 		checkpoint_sprite.texture = tex("Tiles", "flag_green_a")
 		sound("magic")
+	if section_banner_time > 0:
+		section_banner_time -= dt
+		hint_label.text = loc("Section %d/%d") % [section_scores.size() + 1, trail_sections.size()] + "  ·  " + loc(LEVEL_NAMES[level_index])
 	if player.position.x > goal_x and player.position.y > 420 and (course == null or course.can_finish()) and (flight == null or flight.landed) and (dive == null or dive.landed) and (city == null or city.arrived) and (expedition == null or expedition.complete()):
 		finish_level()
 	update_particles(dt)

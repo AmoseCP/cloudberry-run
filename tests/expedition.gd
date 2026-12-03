@@ -18,7 +18,7 @@ func run() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--from="): first = maxi(first, int(arg.trim_prefix("--from=")) - 1)
 	var actions := ["right", "left", "fly_up", "fly_down", "jump", "run", "fire"]
-	for level in range(first, game.LEVEL_NAMES.size()):
+	for level in range(first, game.Levels.FIRST_EXPERT):
 		game.lives = 3
 		game.start_level(level)
 		var expedition = game.expedition

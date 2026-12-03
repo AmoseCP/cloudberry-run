@@ -75,7 +75,7 @@ func build(spec: Dictionary, theme_: String) -> void:
 		game.sprite("sign_right", Vector2(sign[0] * 64, 576))
 		signs.append({"x": sign[0] * 64.0, "text": sign[1]})
 	game.goal_x = (data.length - 4) * 64
-	game.sprite("flag_green_a", Vector2(game.goal_x, 512), "Tiles", Vector2(160, 160))
+	game.add_finish_flag(512, 160)
 	if game.level_index == 12:
 		for i in range(3):
 			game.platform(Rect2(game.goal_x + 120 + i * 64, 416 - (64 if i == 1 else 0), 64, 32), "stone")
@@ -214,7 +214,7 @@ func _physics_process(dt: float) -> void:
 					bridge.timer = -1.0
 					bridge.body.collision_layer = 1
 					for s in bridge.sprites: s.modulate = Color.WHITE
-	var hint: String = game.loc("Reach the green flag  >   Gems %d/3   Checkpoints %d/2") % [game.gems_collected, checkpoint_index + 1]
+	var hint: String = game.finish_hint() + "  ·  " + game.loc("Gems %d/3   Checkpoints %d/2") % [game.gems_collected - game.section_start_score.y, checkpoint_index + 1]
 	if gate != null and not gate_open: hint += game.loc("   |   Key: ") + game.loc("FOUND" if has_key else "upper trail")
 	if on_ice(game.player.position): hint = game.loc("ICE  /  Steer against your movement to brake.")
 	for sign in signs:
